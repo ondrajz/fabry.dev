@@ -12,61 +12,16 @@ portfolio: true
     <span class="instrument-label"><span></span> Personal topology</span>
   </div>
 
-  <div class="inspection" id="details">
-    <p class="visually-hidden" data-announcement role="status"></p>
-    <section class="detail detail--about" id="about" aria-labelledby="about-title">
-      <p class="detail-index"><span>00</span> / About me</p>
-      <h1 id="about-title" tabindex="-1">Ondrej <br>Fabry<span>.</span></h1>
-      <p class="role">Network systems engineer</p>
-      <p>I’m a network systems engineer at Meter. I’ve been writing Go for over a decade, and I like building tools that make systems easier to see and understand.</p>
-      <p>In open source, I lead <a href="https://github.com/FDio/govpp">GoVPP</a> at FD.io and created <a href="https://github.com/ondrajz/go-callvis">go-callvis</a>.</p>
-    </section>
-
-    <section class="detail" id="go" aria-labelledby="go-title">
-      <p class="detail-index"><span>01</span> / Language</p>
-      <h2 id="go-title" tabindex="-1">Go</h2>
-      <p>Go has been my main language for over a decade. My public projects range from a toolkit for network control planes to a visual map of how Go programs fit together.</p>
-      <a class="external" href="https://github.com/ondrajz">Browse my public code <span aria-hidden="true">↗</span></a>
-    </section>
-
-    <section class="detail" id="govpp" aria-labelledby="govpp-title">
-      <p class="detail-index"><span>02</span> / Control plane</p>
-      <h2 id="govpp-title" tabindex="-1">GoVPP</h2>
-      <p>I lead GoVPP at FD.io. It gives Go developers the tools to build a control plane for VPP, a high-performance packet processor.</p>
-      <a class="external" href="https://github.com/FDio/govpp">GoVPP on GitHub <span aria-hidden="true">↗</span></a>
-    </section>
-
-    <section class="detail" id="go-callvis" aria-labelledby="callvis-title">
-      <p class="detail-index"><span>03</span> / Open source</p>
-      <h2 id="callvis-title" tabindex="-1">go-callvis</h2>
-      <p>When I open an unfamiliar Go codebase, the first thing I want to know is what calls what. go-callvis turns those relationships into a graph you can explore.</p>
-      <a class="external" href="https://github.com/ondrajz/go-callvis">go-callvis on GitHub <span aria-hidden="true">↗</span></a>
-    </section>
-
-    <section class="detail" id="contact" aria-labelledby="contact-title">
-      <p class="detail-index"><span>04</span> / Profiles</p>
-      <h2 id="contact-title" tabindex="-1">Contact</h2>
-      <p>Find me on GitHub for open source, or on LinkedIn to get in touch.</p>
-      <div class="external-links">
-        <a class="external" href="https://github.com/ondrajz">GitHub <span aria-hidden="true">↗</span></a>
-        <a class="external" href="https://www.linkedin.com/in/ondrajz/">LinkedIn <span aria-hidden="true">↗</span></a>
-      </div>
-    </section>
-    <section class="detail" id="meter" aria-labelledby="meter-title">
-      <p class="detail-index"><span>05</span> / Current role</p>
-      <h2 id="meter-title" tabindex="-1">Meter</h2>
-      <p>Network Features Engineer</p>
-    </section>
-    <a class="map-return" href="#map" data-map-return hidden>Back to the network <span aria-hidden="true">↘</span></a>
-  </div>
-
   <section class="graph-view" id="map" aria-labelledby="map-title" tabindex="-1">
     <h2 id="map-title" class="visually-hidden">Portfolio network</h2>
     <div class="graph-surface" data-surface>
       {% for layout in topology %}{{ graph(layout) }}{% endfor %}
     </div>
     <div class="graph-controls" data-controls hidden>
-      <span class="graph-hint">Select a node <span aria-hidden="true">/</span> Drag to pan</span>
+      <div class="graph-actions">
+        <span class="graph-hint">Select a node <span aria-hidden="true">/</span> Drag to pan</span>
+        <a class="details-link" href="#details">Details <span aria-hidden="true">↓</span></a>
+      </div>
       <div class="view-buttons" role="group" aria-label="Graph controls">
         <button type="button" data-motion-toggle aria-label="Play animation" title="Play animation">
           <svg class="motion-play" width="17" height="17" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m7 4 9 6-9 6Z"/></svg>
@@ -79,10 +34,76 @@ portfolio: true
         </button>
       </div>
     </div>
+    <div class="legend" aria-hidden="true">
+      <span><i></i> Selected node</span>
+      <span><i></i> Connection</span>
+    </div>
   </section>
 
-  <div class="legend" aria-hidden="true">
-    <span><i></i> Selected node</span>
-    <span><i></i> Connection</span>
+  <div class="inspection" id="details" tabindex="-1">
+    <p class="visually-hidden" data-announcement role="status"></p>
+    <div class="detail-stack">
+      <section class="detail" id="about" aria-labelledby="about-title">
+        <header class="detail-heading">
+          <p class="detail-index"><span>00</span> / About me</p>
+          <h1 id="about-title">Ondrej Fabry<span>.</span></h1>
+          <p class="role">Network systems engineer</p>
+        </header>
+        <div class="detail-copy">
+          <p>I’m a network systems engineer at Meter. I’ve been writing Go for over a decade, and I like building tools that make systems easier to see and understand.</p>
+          <p>In open source, I lead <a href="https://github.com/FDio/govpp">GoVPP</a> at FD.io and created <a href="https://github.com/ondrajz/go-callvis">go-callvis</a>.</p>
+        </div>
+      </section>
+      <section class="detail" id="go" aria-labelledby="go-title">
+        <header class="detail-heading">
+          <p class="detail-index"><span>01</span> / Language</p>
+          <h2 id="go-title">Go</h2>
+        </header>
+        <div class="detail-copy">
+          <p>Go has been my main language for over a decade. My public projects range from a toolkit for network control planes to a visual map of how Go programs fit together.</p>
+          <a class="external" href="https://github.com/ondrajz">Browse my public code <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+      <section class="detail" id="govpp" aria-labelledby="govpp-title">
+        <header class="detail-heading">
+          <p class="detail-index"><span>02</span> / Control plane</p>
+          <h2 id="govpp-title">GoVPP</h2>
+        </header>
+        <div class="detail-copy">
+          <p>I lead GoVPP at FD.io. It gives Go developers the tools to build a control plane for VPP, a high-performance packet processor.</p>
+          <a class="external" href="https://github.com/FDio/govpp">GoVPP on GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+      <section class="detail" id="go-callvis" aria-labelledby="callvis-title">
+        <header class="detail-heading">
+          <p class="detail-index"><span>03</span> / Open source</p>
+          <h2 id="callvis-title">go-callvis</h2>
+        </header>
+        <div class="detail-copy">
+          <p>When I open an unfamiliar Go codebase, the first thing I want to know is what calls what. go-callvis turns those relationships into a graph you can explore.</p>
+          <a class="external" href="https://github.com/ondrajz/go-callvis">go-callvis on GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+      <section class="detail" id="contact" aria-labelledby="contact-title">
+        <header class="detail-heading">
+          <p class="detail-index"><span>04</span> / Profiles</p>
+          <h2 id="contact-title">Contact</h2>
+        </header>
+        <div class="detail-copy">
+          <p>Find me on GitHub for open source, or on LinkedIn to get in touch.</p>
+          <div class="external-links">
+            <a class="external" href="https://github.com/ondrajz">GitHub <span aria-hidden="true">↗</span></a>
+            <a class="external" href="https://www.linkedin.com/in/ondrajz/">LinkedIn <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </section>
+      <section class="detail" id="meter" aria-labelledby="meter-title">
+        <header class="detail-heading">
+          <p class="detail-index"><span>05</span> / Current role</p>
+          <h2 id="meter-title">Meter</h2>
+        </header>
+        <div class="detail-copy"><p>Network Features Engineer</p></div>
+      </section>
+    </div>
   </div>
 </div>

@@ -1,7 +1,6 @@
 const topology = document.querySelector('[data-topology]');
 const surface = topology.querySelector('[data-surface]');
 const announcement = topology.querySelector('[data-announcement]');
-const mapReturn = topology.querySelector('[data-map-return]');
 const motionToggle = topology.querySelector('[data-motion-toggle]');
 const nodes = [...surface.querySelectorAll('[data-node]')];
 const connections = surface.querySelectorAll('[data-from]');
@@ -25,7 +24,6 @@ function select(id) {
     connection.classList.toggle('is-linked', from === id || to === id);
     connection.classList.toggle('is-reversed', to === id);
   }
-  mapReturn.hidden = id === 'about';
 }
 
 function syncLocation() {
@@ -50,12 +48,7 @@ for (const node of nodes) {
     select(id);
 
     const title = details.get(id).querySelector('h1, h2');
-    if (compact.matches) {
-      title.focus({ preventScroll: true });
-      title.scrollIntoView({ block: 'nearest' });
-    } else {
-      announcement.textContent = `Now inspecting ${title.textContent.replace(/\s+/g, ' ').trim()}.`;
-    }
+    announcement.textContent = `Details below: ${title.textContent.replace(/\s+/g, ' ').trim()}`;
   });
 
   node.addEventListener('focus', () => {
@@ -86,8 +79,10 @@ function zoom(view, factor) {
   const box = view.svg.viewBox.baseVal;
   const scale = Math.max(.8, Math.min(2.5, view.scale * factor));
   const ratio = scale / view.scale;
-  view.x = box.width / 2 + (view.x - box.width / 2) * ratio;
-  view.y = box.height / 2 + (view.y - box.height / 2) * ratio;
+  const centerX = box.x + box.width / 2;
+  const centerY = box.y + box.height / 2;
+  view.x = centerX + (view.x - centerX) * ratio;
+  view.y = centerY + (view.y - centerY) * ratio;
   view.scale = scale;
   render(view);
 }
@@ -125,7 +120,6 @@ surface.addEventListener('lostpointercapture', () => {
   delete surface.dataset.dragging;
 });
 
-mapReturn.addEventListener('click', () => topology.querySelector('#map').focus({ preventScroll: true }));
 motionToggle.addEventListener('click', () => setMotion(topology.dataset.motion === 'paused'));
 reducedMotion.addEventListener('change', event => setMotion(!event.matches));
 addEventListener('hashchange', syncLocation);

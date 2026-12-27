@@ -15,7 +15,7 @@ a { color: var(--signal); text-underline-offset: .2em; }
 a:hover { color: var(--ink); }
 :focus-visible { outline: 2px solid var(--warm); outline-offset: 5px; }
 ::selection { color: var(--base); background: var(--signal); }
-main:focus, .graph-view:focus { outline: 0; }
+main:focus, .graph-view:focus, .inspection:focus { outline: 0; }
 
 .visually-hidden, .skip-link:not(:focus) {
   position: absolute;
@@ -40,12 +40,10 @@ main:focus, .graph-view:focus { outline: 0; }
   --gutter: clamp(24px, 4.4vw, 82px);
   position: relative;
   isolation: isolate;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  min-height: max(720px, 100svh);
+  min-height: 100svh;
   background:
-    radial-gradient(ellipse at 58% 46%, #102a33 0%, #0b1a27 37%, transparent 68%),
-    radial-gradient(ellipse at 93% 90%, #121d32, transparent 49%), var(--base);
+    radial-gradient(ellipse at 53% 35%, #102a33 0%, #0b1a27 38%, transparent 68%),
+    radial-gradient(ellipse at 93% 60%, #121d32, transparent 49%), var(--base);
 }
 
 .topology::before {
@@ -57,21 +55,19 @@ main:focus, .graph-view:focus { outline: 0; }
   content: "";
 }
 
+.instrument, .legend, .graph-controls, .inspection {
+  width: min(1150px, calc(100% - 2 * var(--gutter)));
+  margin-inline: auto;
+}
+
 .instrument, .legend {
-  z-index: 2;
-  justify-self: start;
   display: flex;
   align-items: center;
   gap: 22px;
-  margin-inline: var(--gutter);
   font: 600 .69rem/1.4 var(--mono);
 }
 
-.instrument {
-  grid-row: 1;
-  min-height: 76px;
-  pointer-events: none;
-}
+.instrument { min-height: 66px; }
 
 .identifier { display: inline-flex; align-items: center; gap: 10px; font-size: .92rem; }
 
@@ -93,30 +89,36 @@ main:focus, .graph-view:focus { outline: 0; }
 
 .inspection {
   position: relative;
-  z-index: 1;
-  grid-row: 2;
-  align-self: center;
-  width: clamp(264px, 28.8vw, 405px);
-  margin-inline-start: var(--gutter);
-  padding: 8px 0 9px 18px;
-  border-left: 1px solid #3c6973;
+  padding-block: 22px 28px;
+  border-top: 1px solid #3c6973;
+  overflow-anchor: none;
 }
 
-.inspection::before, .inspection::after {
+.inspection::before {
   position: absolute;
-  left: -1px;
-  width: 11px;
+  top: -1px;
+  left: 0;
+  width: 30px;
   height: 1px;
   background: var(--signal);
   content: "";
 }
 
-.inspection::before { top: 0; }
-.inspection::after { bottom: 0; }
-.detail { scroll-margin-top: 20px; }
+.detail {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1fr);
+  align-content: start;
+  gap: 10px clamp(24px, 6vw, 88px);
+  scroll-margin-top: 20px;
+}
+
 .detail + .detail { margin-top: 25px; }
-.detail[hidden] { display: none; }
-[data-enhanced] .detail { margin-top: 0; }
+.detail-copy { align-self: start; padding-top: 22px; }
+
+[data-enhanced] .detail-stack { display: grid; }
+[data-enhanced] .detail { grid-area: 1 / 1; margin-top: 0; }
+/* Preserve the height of the tallest readout when the selection changes. */
+[data-enhanced] .detail[hidden] { display: grid; visibility: hidden; }
 
 .detail-index {
   margin: 0;
@@ -129,20 +131,19 @@ main:focus, .graph-view:focus { outline: 0; }
 .detail-index span { margin-inline-end: 3px; color: var(--signal); }
 
 .detail h1, .detail h2, .reading h1 {
-  margin: 13px 0 17px;
+  margin: 8px 0 10px;
   font-weight: 740;
   letter-spacing: -.05em;
   line-height: .98;
   overflow-wrap: anywhere;
 }
 
-.detail h1 { font-size: clamp(3.4rem, 6.7vw, 7.15rem); line-height: .9; }
+.detail h1 { font-size: clamp(2.6rem, 5vw, 4.65rem); }
 .detail h1 span { color: var(--signal); }
-.detail h2, .reading h1 { font-size: clamp(2.4rem, 5vw, 4.75rem); }
-.detail h1:focus, .detail h2:focus { outline: none; }
+.detail h2, .reading h1 { font-size: clamp(2.15rem, 4.4vw, 4rem); }
 
 .role {
-  margin: 0 0 17px;
+  margin: 0;
   color: var(--signal);
   font: 650 .71rem/1.55 var(--mono);
   letter-spacing: .1em;
@@ -156,10 +157,10 @@ main:focus, .graph-view:focus { outline: 0; }
   font-size: clamp(.9rem, 1.13vw, 1.06rem);
 }
 
-.detail p:last-child { margin-bottom: 0; }
+.detail-copy p:last-child { margin-bottom: 0; }
 .external-links { display: flex; flex-wrap: wrap; gap: 0 20px; }
 
-.external, .map-return {
+.external {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -167,15 +168,12 @@ main:focus, .graph-view:focus { outline: 0; }
   font: 650 .76rem/1.45 var(--mono);
 }
 
-.map-return { display: none; }
-.legend { grid-row: 3; min-height: 64px; color: var(--annotation); pointer-events: none; }
+.legend { min-height: 42px; color: var(--annotation); }
 .legend > span { display: inline-flex; align-items: center; gap: 8px; }
 .legend i { width: 7px; height: 7px; border: 1px solid var(--signal); transform: rotate(45deg); }
 .legend > span + span i { width: 14px; height: 1px; background: #7a9daa; border: 0; transform: none; }
 
-.graph-view { position: absolute; inset: 0; }
-.topology:not([data-enhanced]) .graph-view { bottom: auto; height: min(100svh, 920px); }
-.graph-surface { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
+.graph-surface { height: clamp(420px, 64svh, 705px); overflow: hidden; touch-action: none; }
 [data-enhanced] .graph-surface { cursor: grab; }
 .graph-surface[data-dragging] { cursor: grabbing; }
 .graph { display: block; width: 100%; height: 100%; }
@@ -184,7 +182,6 @@ main:focus, .graph-view:focus { outline: 0; }
 .survey { fill: none; stroke: #568693; stroke-width: .75; opacity: .53; }
 .survey circle { stroke-opacity: .44; }
 .survey text { fill: #9fc4cb; stroke: none; font: 600 11px var(--mono); letter-spacing: .17em; }
-.survey .profile-leader { stroke: #73ced1; stroke-dasharray: 2 4; }
 .connection { pointer-events: none; }
 .wire { fill: none; stroke: #4d7d8d; stroke-width: 1.1; }
 .is-linked .wire { stroke: #69dcd5; stroke-width: 1.35; }
@@ -232,7 +229,9 @@ main:focus, .graph-view:focus { outline: 0; }
 
 .node-disc { fill: #0c2030; stroke: currentColor; stroke-width: 1.3; }
 .node-icon { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.node-portrait-frame { fill: none; stroke: currentColor; stroke-width: 1.5; }
 .graph-node[aria-current="location"] .node-disc { fill: #163b3d; filter: drop-shadow(0 0 10px #80ffee8c); }
+.graph-node.core .node-disc { fill: #0b141c; }
 .graph-node:hover .node-orbit, .graph-node:focus-visible .node-orbit { stroke-opacity: 1; stroke-width: 2; }
 .graph-node:focus-visible .node-orbit { stroke-dasharray: 3 3; }
 
@@ -267,18 +266,17 @@ main:focus, .graph-view:focus { outline: 0; }
 .node-tag { fill: #a1c1cb; font: 600 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
 
 .graph-controls {
-  position: absolute;
-  z-index: 2;
-  right: var(--gutter);
-  bottom: 16px;
   display: flex;
   align-items: center;
-  gap: 16px;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .graph-controls[hidden] { display: none; }
+.graph-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 .graph-hint { color: var(--annotation); font: 600 .7rem/1.45 var(--mono); }
 .graph-hint > span { padding-inline: 2px; color: var(--signal); }
+.details-link { font: 650 .7rem/1.45 var(--mono); white-space: nowrap; }
 .view-buttons { display: flex; gap: 4px; }
 
 .view-buttons button {
@@ -307,25 +305,21 @@ main:focus, .graph-view:focus { outline: 0; }
 .reading pre { overflow: auto; }
 
 @media (max-width: 900px) {
-  .topology { --gutter: clamp(17px, 5vw, 45px); display: block; min-height: 100svh; }
+  .topology { --gutter: clamp(17px, 5vw, 45px); }
   .topology::before { mask-image: linear-gradient(transparent 10%, #000 38%); }
   .instrument { min-height: 55px; gap: 13px; }
-  .inspection { width: auto; margin: 12px var(--gutter) 0; padding-inline-start: 12px; }
   .detail h1 { margin: 7px 0 8px; font-size: clamp(2.45rem, 8.8vw, 5.2rem); word-spacing: .055em; }
-  .detail h1 br { display: none; }
-  .detail h2 { margin-block: 7px 12px; }
-  .role { margin-bottom: 10px; }
+  .detail h2 { margin-block: 7px 0; }
+  .detail { grid-template-columns: 1fr; }
+  .detail-copy { padding-top: 0; }
   .detail p:not(.detail-index, .role) { max-width: 56ch; font-size: .94rem; }
-  .topology .graph-view, .topology:not([data-enhanced]) .graph-view { position: relative; height: auto; }
-  .graph-surface { position: relative; width: min(100%, 570px); aspect-ratio: 420 / 407; margin: 0 auto; touch-action: pan-y; }
+  .graph-surface { width: min(100%, 570px); height: auto; aspect-ratio: 420 / 407; margin-inline: auto; touch-action: pan-y; }
   .graph--wide { display: none; }
   .graph--compact { display: block; }
   .graph--compact .node-label { font-size: 15px; }
   .graph--compact .satellite text { font-size: 10px; }
-  .graph-controls { position: relative; right: auto; bottom: auto; justify-content: space-between; gap: 10px; margin-inline: var(--gutter); }
   .graph-hint { font-size: .65rem; }
-  .map-return:not([hidden]) { display: inline-flex; }
-  .legend { min-height: 46px; }
+  .legend { min-height: 39px; }
 }
 
 @media (max-width: 360px) {

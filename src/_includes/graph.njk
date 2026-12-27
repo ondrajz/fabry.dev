@@ -1,6 +1,10 @@
 {% macro graph(layout) %}
   {% set compact = layout.name == "compact" %}
+  {% set profileOutline = "m0-37 32 18v38L0 37l-32-18v-38Z" %}
   <svg class="graph graph--{{ layout.name }}" viewBox="{{ layout.viewBox }}" aria-label="Linked projects and profiles" role="group">
+    <defs>
+      <clipPath id="profile-{{ layout.name }}"><path d="{{ profileOutline }}"/></clipPath>
+    </defs>
     <g data-world>
       {% if not compact %}
       <g class="survey" aria-hidden="true">
@@ -9,8 +13,6 @@
         <circle cx="706" cy="397" r="238" stroke-dasharray="1 8"/>
         <circle cx="1108" cy="236" r="77" stroke-dasharray="1 7"/>
         <circle cx="1094" cy="557" r="91" stroke-dasharray="1 7"/>
-        <path class="profile-leader" d="M406 432h146l69-35h16"/>
-        <text x="422" y="421">PROFILE</text>
         <text x="1331" y="54" text-anchor="end">NETWORK / TOPOLOGY</text>
       </g>
       {% endif %}
@@ -48,11 +50,15 @@
           <circle class="node-ping" r="{{ 23 if compact else 29 }}"/>
           <circle class="node-orbit" r="{% if core %}{{ 33 if compact else 41 }}{% else %}{{ 21 if compact else 30 }}{% endif %}"/>
           {% if core %}
-          <path class="node-disc" d="m0-29 25 14v30L0 29l-25-14v-30Z" transform="scale({{ 0.79 if compact else 1 }})"/>
+          <g transform="scale({{ 0.79 if compact else 1 }})">
+            <path class="node-disc" d="{{ profileOutline }}"/>
+            <image href="/images/ondrej-avatar.webp" x="-37" y="-37" width="74" height="74" clip-path="url(#profile-{{ layout.name }})"/>
+            <path class="node-portrait-frame" d="{{ profileOutline }}"/>
+          </g>
           {% else %}
           <circle class="node-disc" r="{{ 15 if compact else 23 }}"/>
-          {% endif %}
           <path class="node-icon" d="{{ node.icon }}" transform="scale({{ 0.85 if compact else 1.2 }})"/>
+          {% endif %}
           <text class="node-label" y="{% if core %}{{ 54 if compact else 98 }}{% else %}{{ 37 if compact else 57 }}{% endif %}">{{ 'About me' if core else node.label }}</text>
           {% if compact and node.id == 'meter' %}
           <text class="node-tag" y="51">{{ node.type }}</text>

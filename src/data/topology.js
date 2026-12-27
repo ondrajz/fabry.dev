@@ -1,8 +1,7 @@
 const vertices = [
   {
     id: 'about', label: 'Ondrej Fabry', type: 'Profile', index: '00',
-    wide: [706, 397], compact: [191, 190],
-    icon: 'M-10 0h8m0 0L5-7h6M-2 0l7 7h6'
+    wide: [706, 397], compact: [191, 190]
   },
   {
     id: 'go', label: 'Go', type: 'Language', index: '01',
@@ -83,6 +82,6 @@ function makeLayout(name, viewBox) {
 }
 
 module.exports = [
-  makeLayout('wide', '0 0 1440 800'),
+  makeLayout('wide', '388 42 962 712'),
   makeLayout('compact', '0 0 420 407')
 ];
