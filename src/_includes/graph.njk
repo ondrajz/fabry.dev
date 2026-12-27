@@ -1,12 +1,6 @@
 {% macro graph(layout) %}
   {% set compact = layout.name == "compact" %}
-  {% set portraitFrames = 48 %}
   <svg class="graph graph--{{ layout.name }}" viewBox="{{ layout.viewBox }}" aria-label="Linked projects and profiles" role="group">
-    <defs>
-      <pattern id="portrait-{{ layout.name }}" width="1" height="1" patternContentUnits="objectBoundingBox">
-        <image class="portrait-strip" href="/images/ondrej-wireframe.webp" width="1" height="{{ portraitFrames }}" style="--portrait-frames: {{ portraitFrames }}"/>
-      </pattern>
-    </defs>
     <g data-world>
       {% if not compact %}
       <g class="survey" aria-hidden="true">
@@ -41,7 +35,7 @@
         {% endif %}
         <g aria-hidden="true">
           {% if core %}
-          <rect class="node-portrait" x="-46" y="-46" width="92" height="92" transform="scale({{ 0.79 if compact else 1 }})" fill="url(#portrait-{{ layout.name }})"/>
+          <image class="node-portrait" href="/images/ondrej-portrait.webp" x="-46" y="-46" width="92" height="92" transform="scale({{ 0.79 if compact else 1 }})"/>
           {% else %}
           <circle class="node-ping" r="{{ 23 if compact else 29 }}"/>
           <circle class="node-orbit" r="{{ 21 if compact else 30 }}"/>

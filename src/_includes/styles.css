@@ -237,14 +237,6 @@ main:focus, .graph-view:focus, .inspection:focus { outline: 0; }
 .graph-node:hover .node-orbit, .graph-node:focus-visible .node-orbit { stroke-opacity: 1; stroke-width: 2; }
 .graph-node:focus-visible .node-orbit { stroke-dasharray: 3 3; }
 
-.portrait-strip {
-  transform-box: fill-box;
-  animation: portrait-turn 6s steps(var(--portrait-frames)) infinite paused;
-}
-
-[data-motion="playing"] .portrait-strip { animation-play-state: running; }
-@keyframes portrait-turn { to { transform: translateY(-100%); } }
-
 .node-label, .node-tag {
   text-anchor: middle;
   paint-order: stroke;
