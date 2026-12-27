@@ -14,15 +14,17 @@
         {% for edge in layout.edges %}
         <g class="connection{% if edge.from == 'about' %} is-linked{% endif %}" data-from="{{ edge.from }}" data-to="{{ edge.to }}">
           <path class="wire" d="{{ edge.path }}"/>
-          <path class="flow" d="{{ edge.path }}" style="--phase:{{ (loop.index0 % 6) * -0.26 }}s"/>
+          <path class="flow" d="{{ edge.path }}" pathLength="100" style="--phase:{{ (loop.index0 % 6) * -0.26 }}s"/>
         </g>
         {% endfor %}
       </g>
       <g aria-hidden="true">
         {% for point in layout.satellites %}
-        <g class="satellite" transform="translate({{ point.x }} {{ point.y }})">
-          <circle r="8"/>
-          <circle class="satellite-dot" r="2.4"/>
+        <g class="satellite" data-satellite="{{ point.id }}" transform="translate({{ point.x }} {{ point.y }})">
+          <g class="node-mark">
+            <circle class="satellite-ring" r="8"/>
+            <circle class="satellite-dot" r="2.4"/>
+          </g>
           <text x="{% if point.align %}-13{% else %}13{% endif %}" y="-9" text-anchor="{{ point.align or 'start' }}">{{ point.label }}</text>
         </g>
         {% endfor %}
@@ -34,14 +36,18 @@
         <circle class="node-hit" r="27"/>
         {% endif %}
         <g aria-hidden="true">
-          {% if core %}
-          <image class="node-portrait" href="/images/ondrej-portrait.webp" x="-46" y="-46" width="92" height="92" transform="scale({{ 0.79 if compact else 1 }})"/>
-          {% else %}
+          {% if not core %}
           <circle class="node-ping" r="{{ 23 if compact else 29 }}"/>
-          <circle class="node-orbit" r="{{ 21 if compact else 30 }}"/>
-          <circle class="node-disc" r="{{ 15 if compact else 23 }}"/>
-          <path class="node-icon" d="{{ node.icon }}" transform="scale({{ 0.85 if compact else 1.2 }})"/>
           {% endif %}
+          <g class="node-mark">
+            {% if core %}
+            <image class="node-portrait" href="/images/ondrej-portrait.webp" x="-46" y="-46" width="92" height="92" transform="scale({{ 0.79 if compact else 1 }})"/>
+            {% else %}
+            <circle class="node-orbit" r="{{ 21 if compact else 30 }}"/>
+            <circle class="node-disc" r="{{ 15 if compact else 23 }}"/>
+            <path class="node-icon" d="{{ node.icon }}" transform="scale({{ 0.85 if compact else 1.2 }})"/>
+            {% endif %}
+          </g>
           <text class="node-label" y="{% if core %}{{ 54 if compact else 65 }}{% else %}{{ 37 if compact else 57 }}{% endif %}">{{ 'About me' if core else node.label }}</text>
           {% if compact and node.id == 'meter' %}
           <text class="node-tag" y="51">{{ node.type }}</text>
