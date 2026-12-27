@@ -104,18 +104,21 @@ surface.addEventListener('animationiteration', event => {
   ));
 });
 
+topology.addEventListener('click', event => {
+  const link = event.target.closest('[data-node], [data-node-link]');
+  if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  const hash = link.getAttribute('href');
+  if (location.hash !== hash) history.pushState(null, '', hash);
+  const id = hash.slice(1);
+  select(id);
+
+  const title = details.get(id).querySelector('h1, h2');
+  if (link.hasAttribute('data-node-link')) title.focus({ preventScroll: true });
+  else announcement.textContent = `Details below: ${title.textContent.replace(/\s+/g, ' ').trim()}`;
+});
+
 for (const node of nodes) {
-  const id = node.dataset.node;
-  node.addEventListener('click', event => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    if (location.hash !== `#${id}`) history.pushState(null, '', `#${id}`);
-    select(id);
-
-    const title = details.get(id).querySelector('h1, h2');
-    announcement.textContent = `Details below: ${title.textContent.replace(/\s+/g, ' ').trim()}`;
-  });
-
   node.addEventListener('focus', () => {
     const view = activeView();
     const bounds = surface.getBoundingClientRect();
