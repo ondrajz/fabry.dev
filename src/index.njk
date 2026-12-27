@@ -44,11 +44,21 @@ portfolio: true
   <div class="inspection" id="details" tabindex="-1">
     <p class="visually-hidden" data-announcement role="status"></p>
     <div class="detail-stack">
+      <section class="detail" id="profile" aria-labelledby="profile-title">
+        <header class="detail-heading">
+          <p class="detail-index"><span>00</span> / Profile</p>
+          <h1 id="profile-title">Ondrej Fabry<span>.</span></h1>
+          <p class="role">Network systems engineer</p>
+        </header>
+        <div class="detail-copy">
+          <p>I build network features at Meter and open-source tools in Go.</p>
+          <a class="external" href="#about" data-node-link>About me</a>
+        </div>
+      </section>
       <section class="detail" id="about" aria-labelledby="about-title">
         <header class="detail-heading">
-          <p class="detail-index"><span>00</span> / About me</p>
-          <h1 id="about-title">Ondrej Fabry<span>.</span></h1>
-          <p class="role">Network systems engineer</p>
+          <p class="detail-index"><span>06</span> / Bio</p>
+          <h2 id="about-title" tabindex="-1">About me</h2>
         </header>
         <div class="detail-copy">
           {% include "about-copy.njk" %}

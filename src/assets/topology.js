@@ -21,6 +21,7 @@ for (const { dataset: { from, to } } of views[0].connections) {
 
 const arrivals = new Map();
 const packetLength = 5;
+const rootId = 'profile';
 let drag;
 
 function select(id) {
@@ -66,7 +67,7 @@ function syncPackets() {
     ?? (compact.matches ? 19 : 24);
   for (const connection of view.connections) {
     const { from, to } = connection.dataset;
-    if (from !== 'about') continue;
+    if (from !== rootId) continue;
     const length = connection.querySelector('.wire').getTotalLength();
     const start = 100 * inset(from) / length;
     const end = 100 * inset(to) / length;
@@ -79,7 +80,7 @@ function syncPackets() {
 function syncLocation() {
   const id = location.hash.slice(1);
   if (details.has(id)) select(id);
-  else if (!id) select('about');
+  else if (!id) select(rootId);
 }
 
 function setMotion(playing) {
@@ -95,7 +96,7 @@ surface.addEventListener('animationiteration', event => {
   const view = activeView();
   const connection = event.target.parentElement;
   const { from, to } = connection.dataset;
-  if (from !== 'about' || !view.svg.contains(connection)) return;
+  if (from !== rootId || !view.svg.contains(connection)) return;
   const mark = view.vertices.get(to).querySelector('.node-mark');
   arrivals.get(mark)?.cancel();
   arrivals.set(mark, mark.animate(
@@ -192,7 +193,7 @@ motionToggle.addEventListener('click', () => setMotion(topology.dataset.motion =
 reducedMotion.addEventListener('change', event => setMotion(!event.matches));
 compact.addEventListener('change', syncPackets);
 addEventListener('hashchange', syncLocation);
-select('about');
+select(rootId);
 syncLocation();
 syncPackets();
 setMotion(!reducedMotion.matches);

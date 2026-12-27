@@ -1,7 +1,12 @@
 const vertices = [
   {
-    id: 'about', label: 'Ondrej Fabry', type: 'Profile', index: '00',
+    id: 'profile', label: 'Ondrej Fabry', type: 'Profile', index: '00',
     wide: [706, 397], compact: [191, 190]
+  },
+  {
+    id: 'about', label: 'About me', type: 'Bio', index: '06',
+    wide: [490, 370], compact: [44, 132],
+    icon: 'M4-5a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM-8 8V7a8 6 0 0 1 16 0v1'
   },
   {
     id: 'go', label: 'Go', type: 'Language', index: '01',
@@ -39,11 +44,12 @@ const vertices = [
 ];
 
 const links = [
-  ['about', 'go', -17],
-  ['about', 'govpp', -43],
-  ['about', 'go-callvis', -14],
-  ['about', 'contact', 18],
-  ['about', 'meter', -16],
+  ['profile', 'go', -17],
+  ['profile', 'govpp', -43],
+  ['profile', 'go-callvis', -14],
+  ['profile', 'contact', 18],
+  ['profile', 'meter', -16],
+  ['profile', 'about', -10],
   ['go', 'control', -16],
   ['go', 'govpp', 24],
   ['govpp', 'control', 17],

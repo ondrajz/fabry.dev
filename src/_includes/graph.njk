@@ -12,7 +12,7 @@
       {% endif %}
       <g aria-hidden="true">
         {% for edge in layout.edges %}
-        <g class="connection{% if edge.from == 'about' %} is-linked{% endif %}" data-from="{{ edge.from }}" data-to="{{ edge.to }}">
+        <g class="connection{% if edge.from == 'profile' %} is-linked{% endif %}" data-from="{{ edge.from }}" data-to="{{ edge.to }}">
           <path class="wire" d="{{ edge.path }}"/>
           <path class="flow" d="{{ edge.path }}" pathLength="100" style="--phase:{{ (loop.index0 % 6) * -0.26 }}s"/>
         </g>
@@ -30,8 +30,8 @@
         {% endfor %}
       </g>
       {% for node in layout.nodes %}
-      {% set core = node.id == "about" %}
-      <a href="#{{ node.id }}" data-node="{{ node.id }}" class="graph-node{% if core %} core{% endif %}" aria-label="{{ node.label }}{% if core %}, about me{% elif node.id == 'meter' %}, current role{% endif %}"{% if core %} aria-current="location"{% endif %} tabindex="0" transform="translate({{ node.x }} {{ node.y }})">
+      {% set core = node.id == "profile" %}
+      <a href="#{{ node.id }}" data-node="{{ node.id }}" class="graph-node{% if core %} core{% endif %}" aria-label="{{ node.label }}{% if node.id == 'meter' %}, current role{% endif %}"{% if core %} aria-current="location"{% endif %} tabindex="0" transform="translate({{ node.x }} {{ node.y }})">
         {% if not core %}
         <circle class="node-hit" r="27"/>
         {% endif %}
@@ -48,11 +48,19 @@
             <path class="node-icon" d="{{ node.icon }}" transform="scale({{ 0.85 if compact else 1.2 }})"/>
             {% endif %}
           </g>
-          <text class="node-label" y="{% if core %}{{ 54 if compact else 65 }}{% else %}{{ 37 if compact else 57 }}{% endif %}">{{ 'About me' if core else node.label }}</text>
+          {% if core %}
+          <text class="node-label" y="{{ 51 if compact else 60 }}">
+            {%- for name in node.label.split(' ') -%}
+            <tspan x="0"{% if not loop.first %} dy="1.05em"{% endif %}>{{ name }}</tspan>
+            {%- endfor -%}
+          </text>
+          {% else %}
+          <text class="node-label" y="{{ 37 if compact else 57 }}">{{ node.label }}</text>
           {% if compact and node.id == 'meter' %}
           <text class="node-tag" y="51">{{ node.type }}</text>
           {% elif not compact %}
-          <text class="node-tag" y="{{ 85 if core else 76 }}">{{ node.index }} / {{ node.type }}</text>
+          <text class="node-tag" y="76">{{ node.index }} / {{ node.type }}</text>
+          {% endif %}
           {% endif %}
         </g>
       </a>

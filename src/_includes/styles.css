@@ -214,7 +214,7 @@ main:focus, .graph-view:focus, .inspection:focus { outline: 0; }
   filter: drop-shadow(0 0 4px #63ffdc);
 }
 
-[data-motion="playing"] .connection[data-from="about"] .flow {
+[data-motion="playing"] .connection[data-from="profile"] .flow {
   display: block;
   animation: packets 2.55s linear var(--phase) infinite;
 }
