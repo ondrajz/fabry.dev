@@ -49,9 +49,8 @@ function select(id) {
       const toDepth = depths.get(to) ?? 3;
       const depth = Math.max(fromDepth, toDepth);
       connection.dataset.depth = depth;
-      connection.classList.toggle('is-linked', Math.min(fromDepth, toDepth) === 0);
-      connection.classList.toggle('has-flow', depth <= 2 && fromDepth !== toDepth);
-      connection.classList.toggle('is-reversed', fromDepth > toDepth);
+      connection.classList.toggle('is-linked', from === id || to === id);
+      connection.classList.toggle('is-reversed', to === id);
     }
   }
   syncPackets();
@@ -68,7 +67,7 @@ function syncPackets() {
   const inset = id => view.vertices.get(id).querySelector('.node-orbit, .satellite-ring')?.r.baseVal.value
     ?? (compact.matches ? 19 : 24);
   for (const connection of view.connections) {
-    if (!connection.classList.contains('has-flow')) continue;
+    if (!connection.classList.contains('is-linked')) continue;
     const { from, to } = connection.dataset;
     const length = connection.querySelector('.wire').getTotalLength();
     const start = 100 * inset(from) / length;
@@ -98,7 +97,7 @@ surface.addEventListener('animationiteration', event => {
   if (event.animationName !== 'packets' || topology.dataset.motion !== 'playing') return;
   const view = activeView();
   const connection = event.target.parentElement;
-  if (!view.svg.contains(connection) || !connection.classList.contains('has-flow')) return;
+  if (!view.svg.contains(connection) || !connection.classList.contains('is-linked')) return;
   const { from, to } = connection.dataset;
   const target = connection.classList.contains('is-reversed') ? from : to;
   const mark = view.vertices.get(target).querySelector('.node-mark');

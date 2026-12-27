@@ -211,13 +211,7 @@ main:focus, .graph-view:focus, .inspection:focus { outline: 0; }
   filter: drop-shadow(0 0 4px #63ffdc);
 }
 
-.connection[data-depth="2"] .flow {
-  stroke: #82d6d2;
-  stroke-width: 2.1;
-  filter: drop-shadow(0 0 2px #63ffdc);
-}
-
-[data-motion="playing"] .has-flow .flow {
+[data-motion="playing"] .is-linked .flow {
   display: block;
   animation: packets 2.55s linear var(--phase) infinite;
 }
