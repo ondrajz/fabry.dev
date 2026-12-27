@@ -50,10 +50,8 @@ function select(id) {
       const depth = Math.max(fromDepth, toDepth);
       connection.dataset.depth = depth;
       connection.classList.toggle('is-linked', from === id || to === id);
-      connection.classList.toggle('is-reversed', to === id);
     }
   }
-  syncPackets();
 }
 
 function clearArrivals() {
@@ -67,15 +65,14 @@ function syncPackets() {
   const inset = id => view.vertices.get(id).querySelector('.node-orbit, .satellite-ring')?.r.baseVal.value
     ?? (compact.matches ? 19 : 24);
   for (const connection of view.connections) {
-    if (!connection.classList.contains('is-linked')) continue;
     const { from, to } = connection.dataset;
+    if (from !== 'about') continue;
     const length = connection.querySelector('.wire').getTotalLength();
     const start = 100 * inset(from) / length;
     const end = 100 * inset(to) / length;
-    const reversed = connection.classList.contains('is-reversed');
     // Stop the leading edge at the receiving node rather than its hidden center.
-    connection.style.setProperty('--packet-start', reversed ? end - 100 : packetLength - start);
-    connection.style.setProperty('--packet-end', reversed ? -start : end + packetLength - 100);
+    connection.style.setProperty('--packet-start', packetLength - start);
+    connection.style.setProperty('--packet-end', end + packetLength - 100);
   }
 }
 
@@ -97,10 +94,9 @@ surface.addEventListener('animationiteration', event => {
   if (event.animationName !== 'packets' || topology.dataset.motion !== 'playing') return;
   const view = activeView();
   const connection = event.target.parentElement;
-  if (!view.svg.contains(connection) || !connection.classList.contains('is-linked')) return;
   const { from, to } = connection.dataset;
-  const target = connection.classList.contains('is-reversed') ? from : to;
-  const mark = view.vertices.get(target).querySelector('.node-mark');
+  if (from !== 'about' || !view.svg.contains(connection)) return;
+  const mark = view.vertices.get(to).querySelector('.node-mark');
   arrivals.get(mark)?.cancel();
   arrivals.set(mark, mark.animate(
     [{ filter: 'brightness(1.28)' }, { filter: 'brightness(1)' }],
@@ -195,6 +191,7 @@ compact.addEventListener('change', syncPackets);
 addEventListener('hashchange', syncLocation);
 select('about');
 syncLocation();
+syncPackets();
 setMotion(!reducedMotion.matches);
 topology.dataset.enhanced = '';
 topology.querySelector('[data-controls]').hidden = false;
