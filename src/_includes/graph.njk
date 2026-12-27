@@ -1,0 +1,67 @@
+{% macro graph(layout) %}
+  {% set compact = layout.name == "compact" %}
+  <svg class="graph graph--{{ layout.name }}" viewBox="{{ layout.viewBox }}" aria-label="Linked projects and profiles" role="group">
+    <g data-world>
+      {% if not compact %}
+      <g class="survey" aria-hidden="true">
+        <path d="M406 73v-15h15m895 0h15v15M406 727v15h15m895 0h15v-15M426 398h905M706 58v684M1052 58v684"/>
+        <circle cx="706" cy="397" r="179"/>
+        <circle cx="706" cy="397" r="238" stroke-dasharray="1 8"/>
+        <circle cx="1108" cy="236" r="77" stroke-dasharray="1 7"/>
+        <circle cx="1094" cy="557" r="91" stroke-dasharray="1 7"/>
+        <path class="profile-leader" d="M406 432h146l69-35h16"/>
+        <text x="422" y="421">PROFILE</text>
+        <text x="1331" y="54" text-anchor="end">NETWORK / TOPOLOGY</text>
+      </g>
+      {% endif %}
+      <g aria-hidden="true">
+        {% for edge in layout.edges %}
+        <g class="connection{% if edge.from == 'about' %} is-linked{% endif %}" data-from="{{ edge.from }}" data-to="{{ edge.to }}">
+          <path class="wire" d="{{ edge.path }}"/>
+          <path class="flow" d="{{ edge.path }}" style="--phase:{{ (loop.index0 % 6) * -0.26 }}s"/>
+        </g>
+        {% endfor %}
+      </g>
+      <g aria-hidden="true">
+        {% for point in layout.satellites %}
+        <g class="satellite" transform="translate({{ point.x }} {{ point.y }})">
+          <circle r="8"/>
+          <circle class="satellite-dot" r="2.4"/>
+          <text x="{% if point.align %}-13{% else %}13{% endif %}" y="-9" text-anchor="{{ point.align or 'start' }}">{{ point.label }}</text>
+        </g>
+        {% endfor %}
+      </g>
+      {% for node in layout.nodes %}
+      {% set core = node.id == "about" %}
+      <a href="#{{ node.id }}" data-node="{{ node.id }}" class="graph-node{% if core %} core{% endif %}" aria-label="{{ node.label }}{% if core %}, about me{% elif node.id == 'meter' %}, current role{% endif %}"{% if core %} aria-current="location"{% endif %} tabindex="0" transform="translate({{ node.x }} {{ node.y }})">
+        <circle class="node-hit" r="{% if core %}45{% else %}27{% endif %}"/>
+        {% if core %}
+        <g class="reticle" transform="scale({{ 0.67 if compact else 1 }})" aria-hidden="true">
+          <circle class="reticle-dots" r="75"/>
+          <circle class="reticle-outer" r="58"/>
+          <circle class="reticle-sweep" r="64" pathLength="100"/>
+          <path d="M-69 0h15m108 0h15M0-69v15m0 108v15"/>
+          <path class="reticle-arcs" d="M-45-24A51 51 0 0 1-24-45M24-45A51 51 0 0 1 45-24M45 24A51 51 0 0 1 24 45M-24 45A51 51 0 0 1-45 24"/>
+        </g>
+        {% endif %}
+        <g aria-hidden="true">
+          <circle class="node-ping" r="{{ 23 if compact else 29 }}"/>
+          <circle class="node-orbit" r="{% if core %}{{ 33 if compact else 41 }}{% else %}{{ 21 if compact else 30 }}{% endif %}"/>
+          {% if core %}
+          <path class="node-disc" d="m0-29 25 14v30L0 29l-25-14v-30Z" transform="scale({{ 0.79 if compact else 1 }})"/>
+          {% else %}
+          <circle class="node-disc" r="{{ 15 if compact else 23 }}"/>
+          {% endif %}
+          <path class="node-icon" d="{{ node.icon }}" transform="scale({{ 0.85 if compact else 1.2 }})"/>
+          <text class="node-label" y="{% if core %}{{ 54 if compact else 98 }}{% else %}{{ 37 if compact else 57 }}{% endif %}">{{ 'About me' if core else node.label }}</text>
+          {% if compact and node.id == 'meter' %}
+          <text class="node-tag" y="51">{{ node.type }}</text>
+          {% elif not compact %}
+          <text class="node-tag" y="{{ 118 if core else 76 }}">{{ node.index }} / {{ node.type }}</text>
+          {% endif %}
+        </g>
+      </a>
+      {% endfor %}
+    </g>
+  </svg>
+{% endmacro %}

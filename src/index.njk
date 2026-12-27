@@ -1,6 +1,88 @@
 ---
-title: fabry.dev
+title: Ondrej Fabry — Network Systems Engineer
+description: Explore Ondrej Fabry’s public Go projects in an interactive network map, including GoVPP and go-callvis.
+canonical: https://fabry.dev/
 layout: layouts/base.njk
+portfolio: true
 ---
+{% from "graph.njk" import graph %}
+<div class="topology" data-topology>
+  <div class="instrument">
+    <span class="identifier"><img src="/images/mark.svg" width="26" height="26" alt=""> fabry.dev</span>
+    <span class="instrument-label"><span></span> Personal topology</span>
+  </div>
 
-<a href="/about">About</a>
+  <div class="inspection" id="details">
+    <p class="visually-hidden" data-announcement role="status"></p>
+    <section class="detail detail--about" id="about" aria-labelledby="about-title">
+      <p class="detail-index"><span>00</span> / About me</p>
+      <h1 id="about-title" tabindex="-1">Ondrej <br>Fabry<span>.</span></h1>
+      <p class="role">Network systems engineer</p>
+      <p>I’m a network systems engineer at Meter. I’ve been writing Go for over a decade, and I like building tools that make systems easier to see and understand.</p>
+      <p>In open source, I lead <a href="https://github.com/FDio/govpp">GoVPP</a> at FD.io and created <a href="https://github.com/ondrajz/go-callvis">go-callvis</a>.</p>
+    </section>
+
+    <section class="detail" id="go" aria-labelledby="go-title">
+      <p class="detail-index"><span>01</span> / Language</p>
+      <h2 id="go-title" tabindex="-1">Go</h2>
+      <p>Go has been my main language for over a decade. My public projects range from a toolkit for network control planes to a visual map of how Go programs fit together.</p>
+      <a class="external" href="https://github.com/ondrajz">Browse my public code <span aria-hidden="true">↗</span></a>
+    </section>
+
+    <section class="detail" id="govpp" aria-labelledby="govpp-title">
+      <p class="detail-index"><span>02</span> / Control plane</p>
+      <h2 id="govpp-title" tabindex="-1">GoVPP</h2>
+      <p>I lead GoVPP at FD.io. It gives Go developers the tools to build a control plane for VPP, a high-performance packet processor.</p>
+      <a class="external" href="https://github.com/FDio/govpp">GoVPP on GitHub <span aria-hidden="true">↗</span></a>
+    </section>
+
+    <section class="detail" id="go-callvis" aria-labelledby="callvis-title">
+      <p class="detail-index"><span>03</span> / Open source</p>
+      <h2 id="callvis-title" tabindex="-1">go-callvis</h2>
+      <p>When I open an unfamiliar Go codebase, the first thing I want to know is what calls what. go-callvis turns those relationships into a graph you can explore.</p>
+      <a class="external" href="https://github.com/ondrajz/go-callvis">go-callvis on GitHub <span aria-hidden="true">↗</span></a>
+    </section>
+
+    <section class="detail" id="contact" aria-labelledby="contact-title">
+      <p class="detail-index"><span>04</span> / Profiles</p>
+      <h2 id="contact-title" tabindex="-1">Contact</h2>
+      <p>Find me on GitHub for open source, or on LinkedIn to get in touch.</p>
+      <div class="external-links">
+        <a class="external" href="https://github.com/ondrajz">GitHub <span aria-hidden="true">↗</span></a>
+        <a class="external" href="https://www.linkedin.com/in/ondrajz/">LinkedIn <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+    <section class="detail" id="meter" aria-labelledby="meter-title">
+      <p class="detail-index"><span>05</span> / Current role</p>
+      <h2 id="meter-title" tabindex="-1">Meter</h2>
+      <p>Network Features Engineer</p>
+    </section>
+    <a class="map-return" href="#map" data-map-return hidden>Back to the network <span aria-hidden="true">↘</span></a>
+  </div>
+
+  <section class="graph-view" id="map" aria-labelledby="map-title" tabindex="-1">
+    <h2 id="map-title" class="visually-hidden">Portfolio network</h2>
+    <div class="graph-surface" data-surface>
+      {% for layout in topology %}{{ graph(layout) }}{% endfor %}
+    </div>
+    <div class="graph-controls" data-controls hidden>
+      <span class="graph-hint">Select a node <span aria-hidden="true">/</span> Drag to pan</span>
+      <div class="view-buttons" role="group" aria-label="Graph controls">
+        <button type="button" data-motion-toggle aria-label="Play animation" title="Play animation">
+          <svg class="motion-play" width="17" height="17" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m7 4 9 6-9 6Z"/></svg>
+          <svg class="motion-pause" width="17" height="17" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 4v12m6-12v12"/></svg>
+        </button>
+        <button type="button" data-zoom="out" aria-label="Zoom out" title="Zoom out">−</button>
+        <button type="button" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button>
+        <button type="button" data-zoom="fit" aria-label="Reset view" title="Reset view">
+          <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M7 3H3v4m10-4h4v4M3 13v4h4m10-4v4h-4"/><circle cx="10" cy="10" r="2.5"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div class="legend" aria-hidden="true">
+    <span><i></i> Selected node</span>
+    <span><i></i> Connection</span>
+  </div>
+</div>

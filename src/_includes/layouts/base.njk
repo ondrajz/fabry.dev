@@ -3,38 +3,23 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    {%- set css -%}{%- include "styles.css" -%}{% endset -%}
+    <meta name="theme-color" content="#070f19">
+    <title>{{ title | default("fabry.dev") }}</title>
+    <meta name="description" content="{{ description | default('Ondrej Fabry builds network control planes in Go and tools to understand them.') }}">
+    {% if canonical %}<link rel="canonical" href="{{ canonical }}">{% endif %}
+    <link rel="icon" type="image/svg+xml" href="/images/mark.svg">
+    {% set css %}{% include "styles.css" %}{% endset %}
     <style>{{ css | cssmin | safe }}</style>
-    <title>{%- if title -%}{{ title }}{%- else -%}fabry.dev{%- endif -%}</title>
-    <meta name="description" content="{%- if description -%}{{ description }}{%- else -%}Personal website for software engineer from Slovakia.{%- endif -%}"/>
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.12.0/css/all.css">
+    {% if portfolio %}<script type="module" src="/assets/topology.js"></script>{% endif %}
   </head>
   <body>
-    <header>
-      <div class="container">
-        <a href="/" class="home" title="Home">
-        <img src="https://en.gravatar.com/userimage/129858368/1905f05f52abf7934f90bc3e8dab66d5.png?size=50" alt="Gravatar">
-        <p style="color:black;">fabry.dev</p>
-        </a>
-        {% block header %}
-          {# Replace this if anything is passed in to the header block #}
-          {% if header %}
-          <h1>{{ header.heading }}</h1>
-          <p>
-            {{ header.subtitle }}
-          </p>
-          {% else %}
-          {% endif %}
-        {% endblock %}
-      </div>
-    </header>
-    <div class="main">
-      <div class="container">
-        {% block content %}
-        {{ content | safe }}
-        {% endblock %}
-      </div>
-    </div>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <main id="main" class="{% if portfolio %}console{% else %}reading{% endif %}" tabindex="-1">
+      {% if header %}
+        <h1>{{ header.heading }}</h1>
+        {% if header.subtitle %}<p>{{ header.subtitle }}</p>{% endif %}
+      {% endif %}
+      {{ content | safe }}
+    </main>
   </body>
 </html>
