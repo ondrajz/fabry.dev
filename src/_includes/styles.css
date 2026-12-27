@@ -167,7 +167,10 @@ main:focus, .graph-view:focus, .inspection:focus { outline: 0; }
   font: 650 .76rem/1.45 var(--mono);
 }
 
-.profile-links { display: flex; flex-wrap: wrap; gap: 12px; }
+.profile-links, .repo-links, .repo-badges { display: flex; flex-wrap: wrap; gap: 12px; }
+.repo-links { align-items: center; }
+.repo-badges { gap: 6px; }
+.repo-badges img { display: block; }
 
 .profile-link {
   gap: 8px;
