@@ -1,16 +1,16 @@
 {% macro graph(layout) %}
   {% set compact = layout.name == "compact" %}
-  {% set profileOutline = "m0-37 32 18v38L0 37l-32-18v-38Z" %}
+  {% set portraitFrames = 48 %}
   <svg class="graph graph--{{ layout.name }}" viewBox="{{ layout.viewBox }}" aria-label="Linked projects and profiles" role="group">
     <defs>
-      <clipPath id="profile-{{ layout.name }}"><path d="{{ profileOutline }}"/></clipPath>
+      <pattern id="portrait-{{ layout.name }}" width="1" height="1" patternContentUnits="objectBoundingBox">
+        <image class="portrait-strip" href="/images/ondrej-wireframe.webp" width="1" height="{{ portraitFrames }}" style="--portrait-frames: {{ portraitFrames }}"/>
+      </pattern>
     </defs>
     <g data-world>
       {% if not compact %}
       <g class="survey" aria-hidden="true">
-        <path d="M406 73v-15h15m895 0h15v15M406 727v15h15m895 0h15v-15M426 398h905M706 58v684M1052 58v684"/>
-        <circle cx="706" cy="397" r="179"/>
-        <circle cx="706" cy="397" r="238" stroke-dasharray="1 8"/>
+        <path d="M406 73v-15h15m895 0h15v15M406 727v15h15m895 0h15v-15M1052 58v684"/>
         <circle cx="1108" cy="236" r="77" stroke-dasharray="1 7"/>
         <circle cx="1094" cy="557" r="91" stroke-dasharray="1 7"/>
         <text x="1331" y="54" text-anchor="end">NETWORK / TOPOLOGY</text>
@@ -36,34 +36,23 @@
       {% for node in layout.nodes %}
       {% set core = node.id == "about" %}
       <a href="#{{ node.id }}" data-node="{{ node.id }}" class="graph-node{% if core %} core{% endif %}" aria-label="{{ node.label }}{% if core %}, about me{% elif node.id == 'meter' %}, current role{% endif %}"{% if core %} aria-current="location"{% endif %} tabindex="0" transform="translate({{ node.x }} {{ node.y }})">
-        <circle class="node-hit" r="{% if core %}45{% else %}27{% endif %}"/>
-        {% if core %}
-        <g class="reticle" transform="scale({{ 0.67 if compact else 1 }})" aria-hidden="true">
-          <circle class="reticle-dots" r="75"/>
-          <circle class="reticle-outer" r="58"/>
-          <circle class="reticle-sweep" r="64" pathLength="100"/>
-          <path d="M-69 0h15m108 0h15M0-69v15m0 108v15"/>
-          <path class="reticle-arcs" d="M-45-24A51 51 0 0 1-24-45M24-45A51 51 0 0 1 45-24M45 24A51 51 0 0 1 24 45M-24 45A51 51 0 0 1-45 24"/>
-        </g>
+        {% if not core %}
+        <circle class="node-hit" r="27"/>
         {% endif %}
         <g aria-hidden="true">
-          <circle class="node-ping" r="{{ 23 if compact else 29 }}"/>
-          <circle class="node-orbit" r="{% if core %}{{ 33 if compact else 41 }}{% else %}{{ 21 if compact else 30 }}{% endif %}"/>
           {% if core %}
-          <g transform="scale({{ 0.79 if compact else 1 }})">
-            <path class="node-disc" d="{{ profileOutline }}"/>
-            <image href="/images/ondrej-avatar.webp" x="-37" y="-37" width="74" height="74" clip-path="url(#profile-{{ layout.name }})"/>
-            <path class="node-portrait-frame" d="{{ profileOutline }}"/>
-          </g>
+          <rect class="node-portrait" x="-46" y="-46" width="92" height="92" transform="scale({{ 0.79 if compact else 1 }})" fill="url(#portrait-{{ layout.name }})"/>
           {% else %}
+          <circle class="node-ping" r="{{ 23 if compact else 29 }}"/>
+          <circle class="node-orbit" r="{{ 21 if compact else 30 }}"/>
           <circle class="node-disc" r="{{ 15 if compact else 23 }}"/>
           <path class="node-icon" d="{{ node.icon }}" transform="scale({{ 0.85 if compact else 1.2 }})"/>
           {% endif %}
-          <text class="node-label" y="{% if core %}{{ 54 if compact else 98 }}{% else %}{{ 37 if compact else 57 }}{% endif %}">{{ 'About me' if core else node.label }}</text>
+          <text class="node-label" y="{% if core %}{{ 54 if compact else 65 }}{% else %}{{ 37 if compact else 57 }}{% endif %}">{{ 'About me' if core else node.label }}</text>
           {% if compact and node.id == 'meter' %}
           <text class="node-tag" y="51">{{ node.type }}</text>
           {% elif not compact %}
-          <text class="node-tag" y="{{ 118 if core else 76 }}">{{ node.index }} / {{ node.type }}</text>
+          <text class="node-tag" y="{{ 85 if core else 76 }}">{{ node.index }} / {{ node.type }}</text>
           {% endif %}
         </g>
       </a>

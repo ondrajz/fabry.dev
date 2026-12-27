@@ -54,7 +54,7 @@ for (const node of nodes) {
   node.addEventListener('focus', () => {
     const view = activeView();
     const bounds = surface.getBoundingClientRect();
-    const target = node.querySelector('.node-disc').getBoundingClientRect();
+    const target = node.querySelector('.node-disc, .node-portrait').getBoundingClientRect();
     if (target.left < bounds.left || target.right > bounds.right ||
         target.top < bounds.top || target.bottom > bounds.bottom) reset(view);
   });

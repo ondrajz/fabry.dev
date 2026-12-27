@@ -32,7 +32,7 @@ const vertices = [
   { id: 'control', label: 'Control planes', wide: [830, 88], compact: [190, 46] },
   { id: 'vpp', label: 'VPP', wide: [1240, 120], compact: [372, 70], align: 'end' },
   { id: 'fdio', label: 'FD.io', wide: [1310, 368], compact: [379, 203], align: 'end' },
-  { id: 'source', label: 'Open source', wide: [921, 422], compact: [230, 271], align: 'end' },
+  { id: 'source', label: 'Open source', wide: [956, 422], compact: [285, 233] },
   { id: 'calls', label: 'Call graph', wide: [1290, 655], compact: [384, 342], align: 'end' },
   { id: 'github', label: 'GitHub', wide: [873, 728], compact: [210, 376] },
   { id: 'linkedin', label: 'LinkedIn', wide: [443, 721], compact: [47, 372] }
