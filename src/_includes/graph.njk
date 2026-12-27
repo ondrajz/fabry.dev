@@ -5,8 +5,6 @@
       {% if not compact %}
       <g class="survey" aria-hidden="true">
         <path d="M406 73v-15h15m895 0h15v15M406 727v15h15m895 0h15v-15M1052 58v684"/>
-        <circle cx="1108" cy="236" r="77" stroke-dasharray="1 7"/>
-        <circle cx="1094" cy="557" r="91" stroke-dasharray="1 7"/>
         <text x="1331" y="54" text-anchor="end">NETWORK / TOPOLOGY</text>
       </g>
       {% endif %}
@@ -25,7 +23,8 @@
             <circle class="satellite-ring" r="8"/>
             <circle class="satellite-dot" r="2.4"/>
           </g>
-          <text x="{% if point.align %}-13{% else %}13{% endif %}" y="-9" text-anchor="{{ point.align or 'start' }}">{{ point.label }}</text>
+          {% set offset = point.compactLabel if compact and point.compactLabel else [(-13 if point.align else 13), -9] %}
+          <text x="{{ offset[0] }}" y="{{ offset[1] }}" text-anchor="{{ point.align or 'start' }}">{{ point.label }}</text>
         </g>
         {% endfor %}
       </g>
@@ -43,7 +42,7 @@
             {% if core %}
             <image class="node-portrait" href="/images/ondrej-portrait.webp" x="-46" y="-46" width="92" height="92" transform="scale({{ 0.79 if compact else 1 }})"/>
             {% else %}
-            <circle class="node-orbit" r="{{ 21 if compact else 30 }}"/>
+            <circle class="node-orbit" r="{{ 21 if compact else 30 }}" style="--orbit-phase:{{ loop.index0 * -0.68 }}s"/>
             <circle class="node-disc" r="{{ 15 if compact else 23 }}"/>
             <path class="node-icon" d="{{ node.icon }}" transform="scale({{ 0.85 if compact else 1.2 }})"/>
             {% endif %}
