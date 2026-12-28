@@ -20,6 +20,22 @@ body {
 .experiment nav { border-bottom: 1px solid var(--line); }
 .experiment nav a, .experiment footer a { text-decoration: none; }
 .experiment .identifier { color: var(--ink); }
+.experiment .detail-index a {
+  display: inline-block;
+  padding: 14px 4px;
+  margin: -14px 0 -14px -4px;
+  text-underline-offset: .32em;
+}
+.series .prose { padding: clamp(2rem, 6vw, 5rem) 0; }
+.series section {
+  border-top: 1px solid var(--line);
+  margin-top: 2rem;
+  padding-top: 2rem;
+}
+.series section h2 { margin: .45em 0; }
+.series h2 a { color: var(--ink); text-decoration-color: var(--line); text-decoration-thickness: 1px; }
+.series h2 a:hover { color: var(--signal); }
+.series .external { min-height: 44px; }
 .experiment header {
   display: grid;
   grid-template-columns: 1fr 36%;
