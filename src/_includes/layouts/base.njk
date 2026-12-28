@@ -7,17 +7,20 @@
     <title>{{ title | default("fabry.dev") }}</title>
     <meta name="description" content="{{ description | default('Ondrej Fabry builds network control planes in Go and tools to understand them.') }}">
     {% if canonical %}<link rel="canonical" href="{{ canonical }}">{% endif %}
-    {% if articleImage %}
-    <meta property="og:type" content="article">
+    {% if articleImage or socialImage %}
+    <meta property="og:type" content="{{ 'article' if articleImage else 'website' }}">
+    <meta property="og:site_name" content="fabry.dev">
     <meta property="og:title" content="{{ title | escape }}">
-    <meta property="og:description" content="{{ description | escape }}">
+    <meta property="og:description" content="{{ socialDescription | default(description) | escape }}">
     <meta property="og:url" content="{{ canonical }}">
-    <meta property="og:image" content="{{ articleImage }}">
+    <meta property="og:image" content="{{ articleImage or socialImage }}">
     <meta property="og:image:alt" content="{{ imageAlt | escape }}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
+    {% if articleImage %}
     <meta name="author" content="Ondrej Fabry">
+    {% endif %}
     {% endif %}
     <link rel="icon" type="image/svg+xml" href="/images/mark.svg">
     {% set css %}{% include "styles.css" %}{% endset %}
