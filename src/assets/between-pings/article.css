@@ -1,0 +1,165 @@
+body {
+  background: radial-gradient(ellipse 950px 800px at 68% 0, #0e2631, transparent), var(--base);
+}
+.reading { width: min(1070px, 91%); margin: 0 auto; }
+.experiment {
+  --line: #2c424f;
+  --success: #7ee399;
+  --reject: #ff958e;
+  --copy: #cfdee8;
+}
+.experiment nav, .experiment footer, .control, .totals, .ticks {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.experiment nav, .experiment footer {
+  min-height: 78px;
+  font: 600 .84rem var(--mono);
+}
+.experiment nav { border-bottom: 1px solid var(--line); }
+.experiment nav a, .experiment footer a { text-decoration: none; }
+.experiment .identifier { color: var(--ink); }
+.experiment header {
+  display: grid;
+  grid-template-columns: 1fr 36%;
+  gap: 5%;
+  align-items: center;
+  padding: clamp(2rem, 5vw, 4rem) 0;
+  border-bottom: 1px solid var(--line);
+}
+.experiment h1 {
+  margin: 1.2rem 0;
+  font-size: clamp(2.6rem, 5.1vw, 4.3rem);
+  line-height: 1.03;
+  text-wrap: balance;
+}
+.experiment h1 em { color: var(--success); font-style: normal; }
+.reading .experiment p:not(.detail-index) {
+  max-width: none;
+  font-size: clamp(1.04rem, 1.55vw, 1.16rem);
+  line-height: 1.65;
+  color: var(--copy);
+  margin: 0 0 1.25em;
+}
+.reading .experiment p.byline, .experiment figcaption, .experiment caption {
+  color: var(--muted);
+  font: 500 .82rem/1.5 var(--mono);
+}
+.experiment header .jump { font-weight: 600; }
+.experiment figure { margin: 0 auto; max-width: 400px; width: 100%; }
+.experiment video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #0f181f;
+}
+.experiment figcaption { text-align: center; margin-top: .8rem; }
+.prose { max-width: 675px; margin: 0 auto; }
+.experiment h2 {
+  margin: 1.65em 0 .65em;
+  font-size: clamp(1.65rem, 3vw, 2.12rem);
+  line-height: 1.15;
+  letter-spacing: -.035em;
+  scroll-margin-top: 1.5rem;
+  text-wrap: balance;
+}
+.experiment table {
+  width: 100%;
+  margin: 1.75rem 0;
+  border-collapse: collapse;
+  font: 500 clamp(.84rem, 1.4vw, .98rem)/1.55 var(--mono);
+}
+.experiment caption { text-align: left; padding-bottom: .65rem; }
+.experiment th, .experiment td {
+  border-block: 1px solid var(--line);
+  padding: .8rem 0;
+  text-align: right;
+}
+.experiment th:first-child { text-align: left; }
+.experiment thead th { color: var(--muted); }
+.positive { color: var(--success); }
+.negative { color: var(--reject); }
+.experiment code { font: .9em var(--mono); color: var(--ink); }
+.experiment pre, .cutoff {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #0e1d29;
+  padding: 1.25rem;
+  margin: 1.6rem auto;
+}
+.experiment pre { line-height: 1.7; }
+.experiment pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.cutoff {
+  max-width: 870px;
+  padding: clamp(1rem, 4vw, 2rem);
+  margin-bottom: 2rem;
+}
+.control { gap: .75rem; font-weight: 600; font-size: 1.14rem; }
+.control output { color: var(--signal); white-space: nowrap; font: 650 1.6rem var(--mono); }
+#delay { width: 100%; height: 36px; margin: 14px 0 0; cursor: pointer; accent-color: var(--signal); }
+.ticks { color: var(--annotation); font: .8rem var(--mono); }
+.shortcuts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.shortcuts button {
+  padding: 9px 14px;
+  background: transparent;
+  border-radius: 6px;
+  border: 1px solid #456372;
+  color: var(--ink);
+  font: 550 .9rem system-ui, sans-serif;
+  cursor: pointer;
+}
+.shortcuts button:hover { border-color: var(--signal); color: var(--signal); }
+.cutoff h3 { margin: 1.8rem 0 .75rem; font-size: 1rem; }
+.cutoff h3 span { font-weight: 400; color: var(--muted); }
+.packets {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  padding: 0;
+  list-style: none;
+  gap: 6px;
+}
+.packets li {
+  display: grid;
+  gap: 3px;
+  text-align: center;
+  padding: .75rem 0;
+  border-radius: 6px;
+  font: 500 .75rem/1.5 var(--mono);
+  color: var(--reject);
+  background: #37252e;
+}
+.packets li.accepted { color: var(--success); background: #12372f; }
+.packets b { font-size: 1.15rem; }
+.packets span { color: var(--copy); font-size: .72rem; }
+.packets small { font-size: .74rem; }
+.totals {
+  margin: 1.4rem 0 1rem;
+  padding-top: 1.2rem;
+  color: var(--muted);
+  font: .86rem/1.5 var(--mono);
+  border-top: 1px solid var(--line);
+}
+.totals strong { display: block; color: var(--ink); font: 650 1.2rem/1.6 system-ui,sans-serif; }
+.reading .experiment #policy { font-size: .9rem; margin: 0; color: var(--muted); }
+.experiment footer { margin-top: 3.5rem; border-top: 1px solid var(--line); }
+@media (max-width: 830px) {
+  .experiment header { display: flex; flex-direction: column; gap: 2rem; }
+  .experiment header > div { max-width: 675px; }
+  .packets { grid-template-columns: repeat(4,1fr); }
+}
+@media (max-width: 570px) {
+  .experiment nav, .experiment footer { min-height: 64px; font-size: .74rem; }
+  .experiment table { font-size: clamp(.62rem, 2.93vw, .84rem); }
+  .experiment caption { font-size: .72rem; }
+  .cutoff { padding: .8rem; }
+  .control, .cutoff h3 { font-size: .96rem; }
+  .control output { font-size: 1.22rem; }
+  .packets span, .packets small { font-size: clamp(.57rem, 2.8vw, .73rem); }
+  .shortcuts button { padding: 10px 7px; font-size: .8rem; }
+  .totals { align-items: stretch; flex-direction: column; gap: 4px; }
+  .totals div { display: flex; justify-content: space-between; align-items: center; }
+  .totals strong { font-size: 1rem; }
+}

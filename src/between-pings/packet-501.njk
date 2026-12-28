@@ -1,0 +1,99 @@
+---
+title: I dropped packet 500 because 501 arrived | Ondrej Fabry
+description: A VPP route change worked, all 1,000 UDP packets arrived, and my application accepted 992. Replay the capture and try a different cutover time.
+canonical: https://fabry.dev/between-pings/packet-501/
+articleImage: https://fabry.dev/assets/between-pings/packet-501-share.png
+imageAlt: Packet 501 on path B overtook packet 500 on path A by 6.99 ms.
+articleCSS: /assets/between-pings/article.css
+layout: layouts/base.njk
+---
+{% set lab = "https://github.com/ondrajz/between-pings-labs/tree/main/02-path-migration" %}
+<article class="experiment">
+  <nav aria-label="Article">
+    <a href="/" class="identifier"><img src="/images/mark.svg" width="25" height="25" alt="">fabry.dev</a>
+    <a href="{{ lab }}">Lab 02 on GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+  <header>
+    <div>
+      <p class="detail-index"><span>Between Pings</span> / Lab 02</p>
+      <h1>I dropped packet 500 because <em>501 arrived.</em></h1>
+      <p class="byline">Ondrej Fabry &nbsp;·&nbsp; <time datetime="2026-12-28">28 December 2026</time></p>
+      <p>My receiver saw all 1,000 packets. My application accepted 992. I could account for every missing packet with one line of logic I’d put in the receiver myself.</p>
+      <p>As soon as packet 501 arrived on the new path, I stopped accepting packets on the old one.</p>
+      <a class="jump" href="#wait">Try a different wait time ↓</a>
+    </div>
+    <figure>
+      <video controls playsinline muted preload="none" width="1080" height="1350"
+        poster="/assets/between-pings/packet-501.png" src="/assets/between-pings/packet-501.mp4"
+        aria-label="Silent animation: 501 arrives via B, then the application rejects packets 493 through 500 via A.">
+        <a href="/assets/between-pings/packet-501.mp4">Watch the replay</a>
+      </video>
+      <figcaption>Trial 42 in slow motion · 18 seconds</figcaption>
+    </figure>
+  </header>
+
+  <div class="prose">
+    <h2>What the reply told me</h2>
+    <p>In <a href="https://github.com/ondrajz/between-pings-labs/tree/main/01-route-transition">the first experiment</a>, I watched packets enter and leave a VPP router as I replaced a route from A to B. Every packet I saw at ingress after the GoVPP call returned went via B.</p>
+    <p>That left me wondering when I could safely retire A. This time I sent a packet specifically to check that B worked, and moved the capture to the other end of both paths.</p>
+    <p>I sent one numbered UDP flow at about 1,000 packets per second. Both paths ended at the same socket. I used Linux <code>netem</code> to add 10 ms of delay on A and 1 ms on B. Both links stayed up the entire time.</p>
+    <p>In trial 42 I sent 500, made one blocking GoVPP route replacement, then sent 501 from the same goroutine. Here are those two packets, in the order the receiver saw them.</p>
+    <table>
+      <caption>Trial 42 · Times relative to the arrival of 501</caption>
+      <thead><tr><th>Packet</th><th>Sent</th><th>Arrived</th><th>App</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">501 / B</th><td>−2.782 ms</td><td>0.000 ms</td><td class="positive">✓ Accepted</td></tr>
+        <tr><th scope="row">500 / A</th><td>−3.899 ms</td><td>+6.987 ms</td><td class="negative">× Rejected</td></tr>
+      </tbody>
+    </table>
+    <p>Packet 501 beat 500 by almost 7 ms. It also beat 493, 494, 495, 496, 497, 498 and 499. All eight reached the receiver on A after my application had stopped accepting them.</p>
+    <p>Across 30 runs, the application rejected <strong>232 packets</strong>. I ran another 30 with the same delays and both paths open. This time 241 packets arrived on A after 501. The application accepted all 30,000 packets.</p>
+
+    <h2 id="wait">Would waiting 7 ms fix it?</h2>
+    <p>It would have saved all eight packets in trial 42. I kept the arrival timestamps for all 232 rejected packets, so you can move the cutoff and see how well it holds up across all 30 runs.</p>
+  </div>
+
+  <section class="cutoff" aria-label="Replay the receiver policy" hidden>
+    <div class="control">
+      <label for="delay">Keep accepting A after 501</label>
+      <output for="delay" id="ms">0 ms</output>
+    </div>
+    <input id="delay" type="range" min="0" max="12" value="0" step="0.1" aria-describedby="policy">
+    <div class="ticks" aria-hidden="true"><span>0 ms</span><span>3</span><span>6</span><span>9</span><span>12 ms</span></div>
+    <div class="shortcuts">
+      <button type="button" data-ms="0">Reset to 0 ms</button>
+      <button type="button" data-ms="7">Try 7 ms</button>
+      <button type="button" data-ms="10">Try 10 ms</button>
+    </div>
+    <h3>Trial 42 <span>/ Arrivals on A after 501</span></h3>
+    <ol class="packets">
+      {% for row in lateA %}{% if row.trial == 42 %}{% for ns in row.ns %}
+      <li data-ns="{{ ns }}"><b>{{ 493 + loop.index0 }}</b><span>{{ (ns / 1000000) | round(3) }} ms</span><small>× Reject</small></li>
+      {% endfor %}{% endif %}{% endfor %}
+    </ol>
+    <div class="totals" aria-live="polite" aria-atomic="true">
+      <div>Trial 42<strong id="single">8 rejected</strong></div>
+      <div>All 30 trials<strong id="total">232 rejected</strong></div>
+      <div>Trials affected<strong id="affected">30 of 30</strong></div>
+    </div>
+    <p id="policy">Only 0 ms was tested live. Other settings replay the same receiver timestamps with a different cutoff. Arrivals at or before the cutoff count as accepted.</p>
+    <script id="arrivals" type="application/json">{{ lateA | dump | safe }}</script>
+    <script type="module" src="/assets/between-pings/cutoff.js"></script>
+  </section>
+
+  <div class="prose">
+    <p>At 7 ms, 20 packets in 10 trials would still have been rejected. Even at 10 ms, two would have missed the cutoff. In trial 13, packets 499 and 500 arrived just over 11 ms after 501.</p>
+    <p>The delay I configured was only one part of the trip. The timestamps include time spent waiting for the router and the host to process packets. I can’t tell from this capture where those two packets spent the extra time.</p>
+    <h2>What I’d check before retiring A</h2>
+    <p>Every one of the 60,000 packets I sent after the route replacement returned went via B. That includes the two control scenarios: equal delays on both paths, and a move from the faster path to the slower one. The old test still passed.</p>
+    <p>For this numbered stream I can do better. Once the receiver has seen every sequence through 500, I know it has accounted for everything I sent before the change. With a real flow I’d need an equivalent acknowledgement or a limit on how long I’m prepared to wait. Picking 12 ms because it covers this recording would be a guess about the next one.</p>
+    <h2 id="replay">Replay the capture</h2>
+    <p>The <a href="{{ lab }}">Go lab on GitHub</a> includes the receiver capture, the application’s decisions and all 120 trials. With Go 1.24 or newer you can replay them offline after cloning:</p>
+    <pre><code>git clone https://github.com/ondrajz/between-pings-labs.git
+cd between-pings-labs/02-path-migration
+go run . -trial 42</code></pre>
+    <p>Try <code>-trial 13</code> for the two late packets, or <code>-trial 3</code> for the opposite direction. Moving to the slower path left an 11 ms gap between arrivals in that trial. Every packet made it.</p>
+    <p>For a <a href="{{ lab }}#run-a-new-experiment">fresh run on Linux with Docker</a>, the lab uses upstream VPP 25.10 on a single thread, GoVPP v0.13.0 and two virtual links. The receiver identifies the incoming interface with <code>IP_PKTINFO</code>. The replay checks its decisions against <code>tcpdump</code> on both interfaces.</p>
+    <footer><a href="/">Ondrej Fabry</a><a href="https://github.com/ondrajz/between-pings-labs">Between Pings Labs ↗</a></footer>
+  </div>
+</article>

@@ -7,9 +7,22 @@
     <title>{{ title | default("fabry.dev") }}</title>
     <meta name="description" content="{{ description | default('Ondrej Fabry builds network control planes in Go and tools to understand them.') }}">
     {% if canonical %}<link rel="canonical" href="{{ canonical }}">{% endif %}
+    {% if articleImage %}
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="{{ title | escape }}">
+    <meta property="og:description" content="{{ description | escape }}">
+    <meta property="og:url" content="{{ canonical }}">
+    <meta property="og:image" content="{{ articleImage }}">
+    <meta property="og:image:alt" content="{{ imageAlt | escape }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="author" content="Ondrej Fabry">
+    {% endif %}
     <link rel="icon" type="image/svg+xml" href="/images/mark.svg">
     {% set css %}{% include "styles.css" %}{% endset %}
     <style>{{ css | cssmin | safe }}</style>
+    {% if articleCSS %}<link rel="stylesheet" href="{{ articleCSS }}">{% endif %}
     {% if portfolio %}<script type="module" src="/assets/topology.js"></script>{% endif %}
   </head>
   <body>
