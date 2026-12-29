@@ -1,0 +1,78 @@
+---
+title: I left a 10 ms gap. The packets still reordered. | Ondrej Fabry
+headline: I left a 10 ms gap. The packets still reordered.
+description: A 10 ms pause should have covered a 9 ms path difference. Two VPP traces show how the route boundary moved and the gap shrank before lookup.
+canonical: https://fabry.dev/between-pings/packet-gap/
+publishedOn: "2026-12-29"
+articleImage: https://fabry.dev/assets/between-pings/packet-gap-share.png
+imageAlt: Between Pings Lab 03. A 10 ms gap at ingress shrank to 7.99 ms at VPP lookup.
+articleCSS: /assets/between-pings/article.css
+layout: layouts/base.njk
+---
+<article class="experiment gap-lab">
+  <nav aria-label="Article">
+    <a href="/" class="identifier"><img src="/images/mark.svg" width="25" height="25" alt="">fabry.dev</a>
+    <a href="#replay">Replay Lab 03 ↓</a>
+  </nav>
+  <header>
+    <div>
+      <p class="detail-index"><a href="/between-pings/">Between Pings</a> / Lab 03</p>
+      <h1>I left a 10 ms gap. <em>The packets still reordered.</em></h1>
+      <p class="byline">{{ site.person.name }} &nbsp;·&nbsp; <time datetime="{{ publishedOn }}">29 December 2026</time></p>
+      <p>The old path had 10 ms of added delay. The new one had 1 ms. I paused for 10 ms between packets 16 and 17 and expected a millisecond to spare.</p>
+      <p>In one run, packet 17 arrived a millisecond <em>before</em> packet 16.</p>
+    </div>
+    <figure class="gap-figure">
+      <figcaption><img src="/assets/between-pings/between-pings-mark.svg" width="33" height="25" alt=""> Packet 16 → 17 · measured gap</figcaption>
+      <dl>
+        <div style="--gap-width: 83.325%"><dt>Router ingress</dt><dd>9.999 ms</dd></div>
+        <div style="--gap-width: 66.583%"><dt>VPP lookup</dt><dd>7.990 ms</dd></div>
+        <div class="gap-reversed" style="--gap-width: 8.35%"><dt>Receiver</dt><dd>−1.002 ms</dd></div>
+      </dl>
+      <p>At the receiver, 17 arrived first.</p>
+    </figure>
+  </header>
+
+  <div class="prose">
+    <p>After <a href="/between-pings/packet-501/">Lab 02</a>, Saphal Poudyal brought up <a href="https://git.saphal.me/saphalpdyl/Maeto/issues/20">flowlet switching</a>: a pause in a flow can give the old path time to empty before the next burst takes a different route. I wanted to see what happened to that pause between the sender and the forwarding decision.</p>
+    <p>I sent 32 numbered UDP probes about 1 ms apart, with a 10 ms pause between 16 and 17. Both paths stayed up and reached the same socket. I replaced one route in VPP 25.10 immediately after sending 16, or 2, 5, or 8 ms later. I also ran a control that stayed on A. The sender did not wait for the API reply before sending 17.</p>
+
+    <h2>The change can land in the wrong gap</h2>
+    <p>In trial 2, packet 15 was already visible at router ingress when I asked for the new route. So was packet 16. Both went via B. The last packet on A was 14.</p>
+    <details class="gap-details">
+      <summary>See packets 14–17 from trial 2</summary>
+      <table>
+        <caption>Milliseconds relative to packet 16 at router ingress. API request at +0.035 ms; reply at +0.263 ms.</caption>
+        <thead><tr><th scope="col">Packet</th><th scope="col">Ingress</th><th scope="col">Path</th><th scope="col">Receiver</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">14</th><td>−2.154</td><td>A</td><td>+8.415</td></tr>
+          <tr><th scope="row">15</th><td>−1.154</td><td>B</td><td>+1.425</td></tr>
+          <tr><th scope="row">16</th><td>0.000</td><td>B</td><td>+1.451</td></tr>
+          <tr><th scope="row">17</th><td>+10.001</td><td>B</td><td>+11.422</td></tr>
+        </tbody>
+      </table>
+    </details>
+    <p>Packet 15 reached the receiver <strong>6.991 ms before 14</strong>. My 10 ms pause separated two packets on B. The packets that actually crossed from A to B were only 1 ms apart at ingress.</p>
+    <p>This happened in <strong>59 of 60</strong> immediate-change trials with AF_PACKET V3. When I switched only the router’s ingress interface to V2, it happened in <strong>0 of 60</strong>. In a separate V3 trace I matched probes 15 and 16 to the same AF_PACKET receive block and the same lookup dispatch. Both took B.</p>
+    <p>VPP <a href="https://github.com/FDio/vpp/blob/v25.10/src/plugins/af_packet/af_packet.c#L483-L487">requests a 1 ms retire timeout</a> for the V3 ring. Linux publishes <a href="https://github.com/torvalds/linux/blob/v6.8/net/packet/af_packet.c#L681-L721">whole V3 blocks</a> to userspace, or <a href="https://github.com/torvalds/linux/blob/v6.8/net/packet/af_packet.c#L2482-L2490">individual V2 frames</a>. My ingress capture could see a packet before VPP had read it. The trace shows which packets VPP read together; it doesn’t show exactly when Linux made the block available.</p>
+
+    <h2>Even the right gap can shrink</h2>
+    <p>I expected moving the change to 8 ms to solve this. It put the boundary exactly between 16 and 17 in every trial that met the timing checks. But with V3, 17 still arrived first in <strong>6 of 55</strong> runs. With V2 it was <strong>0 of 59</strong>.</p>
+    <p>I traced a repeat of the 5 ms change to see where the gap went. The packets were <strong>9.999 ms</strong> apart at ingress, <strong>7.990 ms</strong> apart at VPP’s <code>ip4-lookup</code> dispatch and <strong>7.991 ms</strong> apart at TX dispatch. They’d lost about 2 ms before the egress queues. The paths differed by nearly the configured 9 ms from TX dispatch to the receiver, which was enough for 17 to overtake 16.</p>
+    <p>With V3 still in place, I ran the pauses in 10, 12, 12, 10 ms order. At the 5 and 8 ms change points combined, the correctly split pair reversed in <strong>4 of 79</strong> timing-valid runs at 10 ms and <strong>0 of 80</strong> at 12 ms. Immediate changes still reversed the earlier pair in all 40 trials at each pause length. Two extra milliseconds helped the pair they actually separated.</p>
+
+    <h2>Which two packets cross the boundary?</h2>
+    <p>First I need to know which packets actually take different paths. Then I need their gap at a common point and the difference in how long they still have to travel. If the older packet has 9 ms more travel left, a gap of 8 ms at that point lets the newer packet arrive 1 ms first. The sender’s timestamp alone tells me neither which pair to compare nor how much of its gap survives the router.</p>
+    <p>This was a forced route change, rather than a test of a particular flowlet detector. There was also one clean split that reversed with V2 at the 2 ms change point. It didn’t recur while tracing, so I still don’t know whether that delay came from VPP or Linux egress.</p>
+
+    <h2 id="replay">Replay the captures</h2>
+    <p><a href="/assets/between-pings/lab-03-replay.tar.gz" download>Download the Lab 03 Go replay and captures</a>. The main sweep ran 600 trials; all 19,200 probes reached the socket, with no duplicates or capture drops. The replay reports every trial and a timing-valid subset: the ingress pause had to be within 0.5 ms of nominal and the full API call had to fit inside it. Use Go 1.24 or newer:</p>
+    <pre><code>tar -xzf lab-03-replay.tar.gz
+cd 03-flowlet-gap
+go run .
+go run . -trial 2 example/01-v3
+go run . -trial 8 traced/01-v3</code></pre>
+    <p>Trial 2 shows the earlier boundary. The separate traced trial 8 matches the diagram; its VPP node trace is included alongside the two captures.</p>
+    <footer><a href="/between-pings/">All Between Pings labs</a><a href="https://github.com/ondrajz/between-pings-labs">Labs on GitHub ↗</a></footer>
+  </div>
+</article>

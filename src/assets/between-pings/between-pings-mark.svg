@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 80" width="104" height="80" role="img" aria-label="Between Pings: reply, timeout, reply">
+  <g fill="#86edaa" transform="matrix(1 0 -.25 1 20 2)">
+    <path d="M0 0H20L18 48H2ZM0 57H20V76H0Z"/>
+    <circle transform="matrix(1 0 .25 1 -16.625 0)" fill="#ff837c" cx="42" cy="66.5" r="9.5"/>
+    <path d="M64 0H84L82 48H66ZM64 57H84V76H64Z"/>
+  </g>
+</svg>

@@ -5,4 +5,7 @@ eleventyExcludeFromCollections: true
 User-agent: *
 Allow: /
 
+{%- if not deploy.preview %}
+
 Sitemap: {{ site.url }}sitemap.xml
+{%- endif %}

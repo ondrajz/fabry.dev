@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#070f19">
     <title>{{ title | default(site.name) | escape }}</title>
     {% if description %}<meta name="description" content="{{ description | escape }}">{% endif %}
-    {% if noindex %}<meta name="robots" content="noindex">{% endif %}
+    {% if noindex or deploy.preview %}<meta name="robots" content="noindex">{% endif %}
     {% if canonical %}
     <link rel="canonical" href="{{ canonical }}">
     <meta property="og:type" content="{{ 'article' if articleImage else 'website' }}">

@@ -4,9 +4,11 @@ eleventyExcludeFromCollections: true
 ---
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  {%- if not deploy.preview %}
   {%- for entry in collections.all %}
     {%- if entry.data.canonical and not entry.data.noindex %}
   <url><loc>{{ entry.data.canonical | escape }}</loc></url>
     {%- endif %}
   {%- endfor %}
+  {%- endif %}
 </urlset>

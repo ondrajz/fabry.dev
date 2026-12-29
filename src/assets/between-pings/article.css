@@ -98,6 +98,55 @@ body {
 .experiment thead th { color: var(--muted); }
 .positive { color: var(--success); }
 .negative { color: var(--reject); }
+.gap-figure {
+  padding: clamp(1rem, 3vw, 1.55rem);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #0f1a22;
+  color: var(--ink);
+}
+.experiment .gap-figure figcaption {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  margin: 0 0 1.2rem;
+  text-align: left;
+}
+.gap-figure dl { margin: 0; font: 600 .85rem/1.5 var(--mono); }
+.gap-figure dl div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: .25rem;
+  margin: .85rem 0;
+  color: var(--success);
+}
+.gap-figure dt { color: var(--copy); }
+.gap-figure dd { margin: 0; }
+.gap-figure dl div::after {
+  content: "";
+  grid-column: 1 / -1;
+  background: currentColor;
+  width: var(--gap-width);
+  height: 4px;
+  border-radius: 2px;
+}
+.gap-figure dl .gap-reversed { color: var(--reject); }
+.reading .gap-figure p:not(.detail-index) {
+  margin: 1.1rem 0 0;
+  font: .82rem/1.45 var(--mono);
+  color: var(--muted);
+}
+.gap-details {
+  margin: 1.4rem 0;
+  border-block: 1px solid var(--line);
+}
+.gap-details summary {
+  padding: .8rem .2rem;
+  color: var(--success);
+  cursor: pointer;
+}
+.gap-details summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.gap-details table { margin: .4rem 0 1.2rem; }
 .experiment code { font: .9em var(--mono); color: var(--ink); }
 .experiment pre, .cutoff {
   border: 1px solid var(--line);
