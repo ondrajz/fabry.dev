@@ -1,0 +1,22 @@
+{
+  "name": "fabry.dev",
+  "url": "https://fabry.dev/",
+  "person": {
+    "@type": "Person",
+    "@id": "https://fabry.dev/#ondrej-fabry",
+    "name": "Ondrej Fabry",
+    "url": "https://fabry.dev/about/",
+    "image": "https://fabry.dev/images/ondrej-portrait.webp",
+    "jobTitle": "Network Features Engineer",
+    "worksFor": {
+      "@type": "Organization",
+      "name": "Meter",
+      "url": "https://www.meter.com/"
+    },
+    "sameAs": [
+      "https://github.com/ondrajz",
+      "https://github.com/ondrej-fabry",
+      "https://www.linkedin.com/in/ondrajz/"
+    ]
+  }
+}

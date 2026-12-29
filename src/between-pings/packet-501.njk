@@ -1,7 +1,9 @@
 ---
 title: I dropped packet 500 because 501 arrived | Ondrej Fabry
+headline: I dropped packet 500 because 501 arrived.
 description: A VPP route change worked, all 1,000 UDP packets arrived, and my application accepted 992. Replay the capture and try a different cutover time.
 canonical: https://fabry.dev/between-pings/packet-501/
+publishedOn: "2026-12-28"
 articleImage: https://fabry.dev/assets/between-pings/packet-501-share.png
 imageAlt: Packet 501 on path B overtook packet 500 on path A by 6.99 ms.
 articleCSS: /assets/between-pings/article.css
@@ -17,7 +19,7 @@ layout: layouts/base.njk
     <div>
       <p class="detail-index"><a href="/between-pings/">Between Pings</a> / Lab 02</p>
       <h1>I dropped packet 500 because <em>501 arrived.</em></h1>
-      <p class="byline">Ondrej Fabry &nbsp;·&nbsp; <time datetime="2026-12-28">28 December 2026</time></p>
+      <p class="byline">{{ site.person.name }} &nbsp;·&nbsp; <time datetime="{{ publishedOn }}">28 December 2026</time></p>
       <p>My receiver saw all 1,000 packets. My application accepted 992. I could account for every missing packet with one line of logic I’d put in the receiver myself.</p>
       <p>As soon as packet 501 arrived on the new path, I stopped accepting packets on the old one.</p>
       <a class="jump" href="#wait">Try a different wait time ↓</a>

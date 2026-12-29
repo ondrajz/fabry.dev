@@ -1,5 +1,6 @@
 ---
 title: Next steps with Netlify
+noindex: true
 layout: layouts/base.njk
 header:
   heading: Now what?

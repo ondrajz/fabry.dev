@@ -1,0 +1,27 @@
+{% if portfolio %}
+  {% set schema = {
+    "@type": "WebSite",
+    "name": site.name,
+    "url": site.url,
+    "creator": site.person
+  } %}
+{% elif profilePage %}
+  {% set schema = {
+    "@type": "ProfilePage",
+    "url": canonical,
+    "mainEntity": site.person
+  } %}
+{% elif articleImage and publishedOn %}
+  {% set schema = {
+    "@type": "Article",
+    "url": canonical,
+    "headline": headline,
+    "description": description,
+    "image": articleImage,
+    "datePublished": publishedOn,
+    "author": site.person
+  } %}
+{% endif %}
+{% if schema %}
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{{ schema | dump | replace("<", "\\u003c") | safe }}]}</script>
+{% endif %}

@@ -1,12 +1,12 @@
 ---
-title: Ondrej Fabry — Network Systems Engineer
-description: Explore Ondrej Fabry’s public Go projects in an interactive network map, including GoVPP and go-callvis.
+title: Ondrej Fabry — Network Features Engineer at Meter
+description: Ondrej Fabry is a Network Features Engineer at Meter. He leads GoVPP at FD.io, created go-callvis, and writes about networking and Go.
 canonical: https://fabry.dev/
 socialDescription: "An interactive network map of my work at Meter and in open source: GoVPP and go-callvis."
 socialImage: https://fabry.dev/images/fabry-share.jpg?v=3
 imageHeight: 1200
 socialCard: summary
-imageAlt: "Ondrej Fabry, network systems engineer. An illustrated portrait sits at the center of a teal network graph with five icon-only nodes."
+imageAlt: "An illustrated portrait of Ondrej Fabry at the center of a teal network graph with five icon-only nodes."
 layout: layouts/base.njk
 portfolio: true
 ---
@@ -53,10 +53,10 @@ portfolio: true
         <header class="detail-heading">
           <p class="detail-index"><span>00</span> / Profile</p>
           <h1 id="profile-title">Ondrej Fabry<span>.</span></h1>
-          <p class="role">Network systems engineer</p>
+          <p class="role">{{ site.person.jobTitle }}</p>
         </header>
         <div class="detail-copy">
-          <p>I build network features at Meter and open-source tools in Go.</p>
+          <p>I build network features at Meter. In open source, I lead GoVPP at FD.io and created go-callvis.</p>
           <a class="external" href="#about" data-node-link>About me</a>
           <a class="external" style="margin-left: 1rem" href="/between-pings/">Between Pings <span aria-hidden="true">↗</span></a>
         </div>
@@ -68,6 +68,7 @@ portfolio: true
         </header>
         <div class="detail-copy">
           {% include "about-copy.njk" %}
+          <p><a href="/about/">About page</a></p>
         </div>
       </section>
       <section class="detail" id="go" aria-labelledby="go-title">
@@ -124,7 +125,7 @@ portfolio: true
         <header class="detail-heading">
           <p class="detail-index"><span>05</span> / Current role</p>
           <h2 id="meter-title">Meter</h2>
-          <p class="role">Network Features Engineer</p>
+          <p class="role">{{ site.person.jobTitle }}</p>
         </header>
         <div class="detail-copy">
           <p>I build features that help networks choose between internet connections and stay online when a link fails. I also work on making it easier for network operators to see why traffic switched from one link to another.</p>

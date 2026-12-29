@@ -1,5 +1,6 @@
 ---
 title: Thanks for posting something!
+noindex: true
 layout: layouts/base.njk
 header:
   heading: Thanks!
