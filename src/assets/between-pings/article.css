@@ -26,16 +26,6 @@ body {
   margin: -14px 0 -14px -4px;
   text-underline-offset: .32em;
 }
-.series .prose { padding: clamp(2rem, 6vw, 5rem) 0; }
-.series section {
-  border-top: 1px solid var(--line);
-  margin-top: 2rem;
-  padding-top: 2rem;
-}
-.series section h2 { margin: .45em 0; }
-.series h2 a { color: var(--ink); text-decoration-color: var(--line); text-decoration-thickness: 1px; }
-.series h2 a:hover { color: var(--signal); }
-.series .external { min-height: 44px; }
 .experiment header {
   display: grid;
   grid-template-columns: 1fr 36%;
@@ -192,12 +182,90 @@ body {
 .totals strong { display: block; color: var(--ink); font: 650 1.2rem/1.6 system-ui,sans-serif; }
 .reading .experiment #policy { font-size: .9rem; margin: 0; color: var(--muted); }
 .experiment footer { margin-top: 3.5rem; border-top: 1px solid var(--line); }
+.series header { grid-template-columns: 54% 40%; gap: 6%; }
+.series h1 { margin: 0 0 1.75rem; }
+.series h1 img { display: block; width: 100%; height: auto; }
+.reading .series header .question {
+  color: var(--ink);
+  font-size: clamp(1.5rem, 2.65vw, 2rem);
+  font-weight: 620;
+  line-height: 1.22;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+  margin-bottom: .65em;
+}
+.reading .series header p:last-child { margin-bottom: 0; }
+.series .trace {
+  max-width: 440px;
+  background: #0c1a25;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: clamp(.9rem, 2.4vw, 1.7rem);
+}
+.trace figcaption { display: flex; align-items: center; justify-content: space-between; margin: 0; }
+.trace figcaption a { padding: .75rem 0; margin: -.75rem 0; }
+.trace table { margin: 1.25rem 0 1rem; table-layout: fixed; font-size: .92rem; }
+.trace tr { color: var(--success); }
+.trace .missing { color: var(--reject); }
+.trace th, .trace td { text-align: left; padding: .48rem 0; border: 0; }
+.trace thead th { color: var(--muted); font: 500 .78rem var(--mono); border-block: 1px solid var(--line); }
+.trace th:first-child { width: 24%; color: var(--copy); }
+.trace th:last-child { width: 29%; }
+.trace td { position: relative; }
+.trace td:first-of-type::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  inset-inline: 5px 12px;
+  border-top: 2px solid;
+  opacity: .55;
+}
+.trace .missing td:first-of-type::before { border-top-style: dashed; }
+.trace td:first-of-type::after, .trace td:last-child::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 4px);
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--copy);
+}
+.trace td:last-child::before { left: -20px; background: currentColor; }
+.trace .missing td:last-child::before {
+  content: "×";
+  background: #0c1a25;
+  font: bold 20px/12px var(--mono);
+  width: 13px;
+  height: 12px;
+  top: calc(50% - 5px);
+  left: -21px;
+}
+.reading .series .trace p { font-size: .96rem; line-height: 1.5; border-top: 1px solid var(--line); padding-top: 1rem; }
+.reading .series .labs > p { max-width: 65ch; }
+.labs article {
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  border-top: 1px solid var(--line);
+  padding: 2.25rem 0;
+}
+.labs .detail-index { margin-top: .45rem; }
+.labs h3 { margin: 0 0 .55em; font-size: clamp(1.4rem, 2.5vw, 1.85rem); line-height: 1.2; letter-spacing: -.03em; text-wrap: balance; }
+.labs h3 a { color: var(--ink); text-decoration-color: var(--line); text-decoration-thickness: 1px; }
+.labs h3 a:hover { color: var(--signal); }
+.labs .external { min-height: 44px; }
+.labs .external:not(:last-child) { margin-right: 1.25rem; }
 @media (max-width: 830px) {
+  .series header { align-items: center; }
+  .series h1 img { max-width: 520px; }
+  .labs article { grid-template-columns: 1fr; gap: .8rem; padding: 1.5rem 0; }
   .experiment header { display: flex; flex-direction: column; gap: 2rem; }
   .experiment header > div { max-width: 675px; }
   .packets { grid-template-columns: repeat(4,1fr); }
 }
 @media (max-width: 570px) {
+  .series .trace figcaption { font-size: .73rem; }
+  .series .trace table { font-size: .84rem; }
   .experiment nav, .experiment footer { min-height: 64px; font-size: .74rem; }
   .experiment table { font-size: clamp(.62rem, 2.93vw, .84rem); }
   .experiment caption { font-size: .72rem; }
