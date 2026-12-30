@@ -18,25 +18,7 @@ layout: layouts/base.njk
       <p>I run small networking experiments with Linux and VPP, an open-source software router. I send numbered UDP packets, change one thing while traffic is flowing, then follow the packets that go missing or arrive out of order.</p>
       <p>Where did a packet wait? Why did it take the new route? I check my predictions against the packet capture. When something surprises me, I read the source code and run another test.</p>
     </div>
-    <figure class="trace">
-      <figcaption>
-        <a href="#lab-01">Lab 01 / Trial 13</a>
-        <span>Route change</span>
-      </figcaption>
-      <table aria-label="Six consecutive UDP packets captured at the router in trial 13">
-        <thead><tr><th>Packet</th><th>Ingress</th><th>Egress</th></tr></thead>
-        <tbody>
-          {% for seq, path in [["1996", "A"], ["1997", "A"], ["1998", ""], ["1999", ""], ["2000", "B"], ["2001", "B"]] %}
-          <tr{% if not path %} class="missing"{% endif %}>
-            <th scope="row">{{ seq }}</th>
-            <td><span class="visually-hidden">Seen</span></td>
-            <td>{% if path %}Path {{ path }}{% else %}Missing{% endif %}</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-      <p>All six packets reached the router. I never saw 1998 or 1999 leave it.</p>
-    </figure>
+    {% include "route-trace.njk" %}
   </header>
 
   <section class="labs" aria-labelledby="labs">
@@ -55,9 +37,10 @@ layout: layouts/base.njk
     <article id="lab-01">
       <p class="detail-index"><span>Lab 01</span> / Route transition</p>
       <div>
-        <h3><a href="{{ repo }}/tree/main/01-route-transition">What happens to packets when a route changes? <span aria-hidden="true">↗</span></a></h3>
+        <h3><a href="/between-pings/route-change/">What happens to packets when a route changes?</a></h3>
         <p>Deleting and adding a route lost nine packets in 30 trials. Replacing it in one call lost none. The two methods left the same route in VPP.</p>
-        <a class="external" href="{{ repo }}/tree/main/01-route-transition#missing-packets">See packets 1998 and 1999 on GitHub <span aria-hidden="true">↗</span></a>
+        <a class="external" href="/between-pings/route-change/#missing-packets">See packets 1998 and 1999 <span aria-hidden="true">→</span></a>
+        <a class="external" href="/between-pings/route-change/#packet-2001">Follow packet 2001 <span aria-hidden="true">→</span></a>
       </div>
     </article>
   </section>

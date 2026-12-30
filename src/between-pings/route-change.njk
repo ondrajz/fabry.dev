@@ -1,0 +1,109 @@
+---
+title: What happens to packets when a route changes? | Ondrej Fabry
+headline: What happens to packets when a route changes?
+description: Two ways to move a route in VPP left the same next hop. One lost nine packets. Inspect all 60 route changes and follow packet 2001 through the handoff.
+canonical: https://fabry.dev/between-pings/route-change/
+publishedOn: "2026-12-30"
+articleImage: https://fabry.dev/assets/between-pings/route-change-share.png
+imageAlt: Six UDP packets reached the router. Packets 1996 and 1997 left via A, 1998 and 1999 went missing, and 2000 and 2001 left via B.
+articleCSS: /assets/between-pings/article.css
+layout: layouts/base.njk
+---
+{% set lab = "https://github.com/ondrajz/between-pings-labs/tree/main/01-route-transition" %}
+<article class="experiment">
+  <nav aria-label="Article">
+    <a href="/" class="identifier"><img src="/images/mark.svg" width="25" height="25" alt="">fabry.dev</a>
+    <a href="{{ lab }}">Lab 01 on GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+  <header>
+    <div>
+      <p class="detail-index"><a href="/between-pings/">Between Pings</a> / Lab 01</p>
+      <h1>What happens to packets when a <em>route changes?</em></h1>
+      <p class="byline">{{ site.person.name }} &nbsp;·&nbsp; <time datetime="{{ publishedOn }}">30 December 2026</time></p>
+      <p>Packet 1997 arrived at A. Packet 2000 arrived at B. The routing table showed exactly what I expected.</p>
+      <p>Where did 1998 and 1999 go?</p>
+      <a class="jump" href="#trials">Inspect all 60 route changes ↓</a>
+    </div>
+    {% include "route-trace.njk" %}
+  </header>
+
+  <div class="prose">
+    <h2 id="missing-packets">Two ways to move one route</h2>
+    <p>I wanted to know what a test that checks the routing table before and after a change might miss. So I put one VPP router between a sender and two receivers. Both receivers owned the same IP address, each in its own Linux network namespace.</p>
+    <p>I sent 4,000 numbered UDP packets to that address over four seconds. About halfway through, I moved <code>198.51.100.0/24</code> from next hop A to B. I alternated between two ways of doing that in the same <a href="https://github.com/ondrajz/between-pings-labs/blob/main/01-route-transition/live/controller.go">GoVPP controller</a>:</p>
+    <p><strong>Delete and add.</strong> Delete the route, wait for the reply, then immediately add the route via B. I put no sleep between the calls.</p>
+    <p><strong>Replace.</strong> Send one <code>IPRouteAddDel</code> request with <code>IsAdd</code> set to true, <code>IsMultipath</code> set to false and B as the only path.</p>
+    <p>I ran tcpdump on the router’s three Linux interfaces. For each sequence number, I checked whether it appeared at ingress and which output it left on. I also checked the totals against the two receiving applications.</p>
+    <p>In trial 13, the delete/add run at the top of this page, I found both missing packets at ingress. Neither appeared on either output. A received 1,998 packets and B received 2,000.</p>
+    <table>
+      <caption>30 runs per method · 120,000 packets each</caption>
+      <thead><tr><th scope="col">Method</th><th scope="col">Runs with loss</th><th scope="col">Missing</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Delete and add</th><td>5 of 30</td><td class="negative">× 9</td></tr>
+        <tr><th scope="row">Replace</th><td>0 of 30</td><td class="positive">✓ 0</td></tr>
+      </tbody>
+    </table>
+    <p><strong>25 of the 30 delete/add runs looked fine.</strong> If I’d stopped after the first run of each method, both would have passed. As a check, I deliberately waited 50 ms between deleting and adding the route in a separate run. That time I counted 50 missing packets. Holding the route steady on either path lost none.</p>
+
+    <h2>The missing packets got there early</h2>
+    <p>In trial 13 the controller spent 388 µs on the two calls. The probes were spaced roughly 1,000 µs apart. How could I lose two?</p>
+    <p>I lined up the capture with the controller log. Linux saw 1998 at ingress <strong>1,125 µs before</strong> I called delete. It saw 1999 another 987 µs later, still 138 µs before the call.</p>
+    <p>I checked the other four runs with loss. Across all five, <strong>eight of the nine missing packets</strong> had already appeared at ingress before the delete call began. The exception was packet 2001 in trial 61, captured 38 µs after the call started.</p>
+    <p>That changed how I read the timestamps. The Linux capture tells me when a packet reached the interface. VPP still has to pick it up through AF_PACKET and look up the route. Two packets that arrived a millisecond apart could reach VPP in the same batch. I didn’t trace those steps inside VPP, so I can’t tell whether that happened here.</p>
+    <p>The 388 µs measures the two calls from my controller’s point of view. How long the router actually spent without a usable route is still an open question.</p>
+
+    <h2 id="packet-2001">Packet 2001 took the new route</h2>
+    <p>After I shared the first result, Saphal Poudyal asked about packets already in flight. I went back to the 30 replacements. They had no missing packets, so I could follow every one from ingress to egress.</p>
+    <p>Sequence numbers restart in each trial. Here’s packet 2001 in <strong>trial 18</strong>, with time zero at the start of the replacement call.</p>
+    <table class="route-events">
+      <caption>Trial 18 · One replacement, four timestamps</caption>
+      <tbody>
+        <tr><th scope="row">−1,635 µs</th><td>Linux captures 2001 at ingress.</td></tr>
+        <tr><th scope="row">0 µs</th><td>I ask VPP to replace A with B.</td></tr>
+        <tr class="positive"><th scope="row">+252 µs</th><td>Linux captures 2001 on output B.</td></tr>
+        <tr><th scope="row">+315 µs</th><td>The GoVPP call returns.</td></tr>
+      </tbody>
+    </table>
+    <p>Packet 2001 was already at the router when I asked for the change. It took the new path and showed up on B <strong>63 µs before my call returned</strong>.</p>
+    <p>I found 29 packets in 21 runs that reached ingress before the call started and took B. Five packets in three runs appeared on B before the call returned. Buffering, batching and scheduling could all contribute to the time between those observations. The capture can’t separate them.</p>
+
+    <h2 id="trials">Find the handoff</h2>
+    <p>Compare <strong>trial 13</strong> with <strong>trial 18</strong>, or pick any of the 60 route changes. Each view shows the first packet on B, the three sequence numbers before it and the two after it. Negative times mean the capture preceded the first API call.</p>
+    <section class="route-replay" aria-label="Recorded packets around the route change" hidden>
+      <label for="route-trial">Recorded trial</label>
+      <select id="route-trial">
+        {% for trial in routeTrials %}
+        <option value="{{ trial.id }}"{% if trial.id == 13 %} selected{% endif %}>{{ trial.id }} · {% if trial.method == "replace" %}Replace{% else %}Delete and add{% endif %} · {{ trial.missing }} missing</option>
+        {% endfor %}
+      </select>
+      <div class="shortcuts">
+        <button type="button" data-trial="13">13 · Missing pair</button>
+        <button type="button" data-trial="18">18 · Early arrival</button>
+        <button type="button" data-trial="61">61 · Either side of zero</button>
+      </div>
+      <output for="route-trial"></output>
+      <table>
+        <caption>Microseconds from the start of the first call</caption>
+        <thead><tr><th scope="col">Packet</th><th scope="col">Ingress</th><th scope="col">Egress</th><th scope="col">Path</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <script type="application/json" id="route-data">{{ routeTrials | dump | safe }}</script>
+      <script type="module" src="/assets/between-pings/route-change.js"></script>
+    </section>
+    <noscript><p>To view the packet rows, <a href="#replay">run the offline replay</a> with the trial numbers you want to compare.</p></noscript>
+
+    <h2>What I’d put in the test</h2>
+    <p>I’d check every sequence number through the handoff. Then I’d make a separate assertion about the new path: every packet captured at ingress after the replacement call returned should leave via B. All 59,961 such packets in this recording did.</p>
+    <p>I’d leave the packets already in flight out of that second assertion. If I’d expected all of them to take A, packet 2001 would have failed the test.</p>
+    <p>These runs used upstream VPP 25.10 on a single thread in a Linux VM, with static neighbors and about 1,000 probes per second. A shorter interruption could fall between probes. I can say how many packets I lost here. I can’t promise that replacing a route is always lossless.</p>
+    <p>That left me with a question about the receiver. Once it sees traffic on B, can it stop accepting packets on A? <a href="/between-pings/packet-501/">In Lab 02, I tried it.</a></p>
+
+    <h2 id="replay">Replay the capture</h2>
+    <p>The <a href="{{ lab }}">Go lab</a> includes the <a href="{{ lab }}/example">original capture and controller log</a>. With Go 1.24 or later, the replay runs offline after cloning.</p>
+    <pre><code>git clone https://github.com/ondrajz/between-pings-labs.git
+cd between-pings-labs/01-route-transition
+go run . -trial 13 -trial 18 -trial 61</code></pre>
+    <p>The replay checks all 63 trials, including the three controls. It found all 252,000 probe IDs at ingress, no duplicate deliveries and no reported capture drops. To collect your own recording, follow the <a href="{{ lab }}#run-a-new-experiment">Linux and Docker instructions</a>.</p>
+    <footer><a href="/between-pings/">All labs</a><a href="/between-pings/packet-501/">Next: Lab 02 →</a></footer>
+  </div>
+</article>

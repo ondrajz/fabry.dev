@@ -120,7 +120,7 @@ body {
 .positive { color: var(--success); }
 .negative { color: var(--reject); }
 .experiment code { font: .9em var(--mono); color: var(--ink); }
-.experiment pre, .cutoff {
+.experiment pre, .cutoff, .route-replay {
   border: 1px solid var(--line);
   border-radius: 14px;
   background: #0e1d29;
@@ -195,7 +195,7 @@ body {
   margin-bottom: .65em;
 }
 .reading .series header p:last-child { margin-bottom: 0; }
-.series .trace {
+.experiment .trace {
   max-width: 440px;
   background: #0c1a25;
   border: 1px solid var(--line);
@@ -241,7 +241,24 @@ body {
   top: calc(50% - 5px);
   left: -21px;
 }
-.reading .series .trace p { font-size: .96rem; line-height: 1.5; border-top: 1px solid var(--line); padding-top: 1rem; }
+.reading .experiment .trace p { font-size: .96rem; line-height: 1.5; border-top: 1px solid var(--line); padding-top: 1rem; margin: 0; }
+.experiment .route-events th { white-space: nowrap; padding-right: 1.25rem; }
+.experiment .route-events td { text-align: left; font: 1rem/1.45 system-ui, sans-serif; }
+.route-replay label { font-weight: 600; }
+.route-replay select {
+  width: 100%;
+  min-height: 46px;
+  margin-top: .5rem;
+  padding: 0 .5rem;
+  border: 1px solid #456372;
+  border-radius: 6px;
+  background: var(--base);
+  color: var(--ink);
+  font: 1rem system-ui, sans-serif;
+}
+.route-replay button { min-height: 44px; }
+.route-replay output { display: block; margin-top: 1.4rem; color: var(--signal); font: .9rem/1.6 var(--mono); }
+.route-replay table { margin: 1rem 0 0; }
 .reading .series .labs > p { max-width: 65ch; }
 .labs article {
   display: grid;
@@ -264,8 +281,11 @@ body {
   .packets { grid-template-columns: repeat(4,1fr); }
 }
 @media (max-width: 570px) {
-  .series .trace figcaption { font-size: .73rem; }
-  .series .trace table { font-size: .84rem; }
+  .experiment .trace figcaption { font-size: .73rem; }
+  .experiment .trace table { font-size: .84rem; }
+  .route-replay { padding: .75rem; }
+  .route-replay select { padding: 0; }
+  .experiment .route-replay table { font-size: clamp(.7rem, 3.45vw, .88rem); }
   .experiment nav, .experiment footer { min-height: 64px; font-size: .74rem; }
   .experiment table { font-size: clamp(.62rem, 2.93vw, .84rem); }
   .experiment caption { font-size: .72rem; }

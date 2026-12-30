@@ -36,7 +36,7 @@ layout: layouts/base.njk
 
   <div class="prose">
     <h2>What the reply told me</h2>
-    <p>In <a href="https://github.com/ondrajz/between-pings-labs/tree/main/01-route-transition">the first experiment</a>, I watched packets enter and leave a VPP router as I replaced a route from A to B. Every packet I saw at ingress after the GoVPP call returned went via B.</p>
+    <p>In <a href="/between-pings/route-change/#packet-2001">the first experiment</a>, I watched packets enter and leave a VPP router as I replaced a route from A to B. Every packet I saw at ingress after the GoVPP call returned went via B.</p>
     <p>That left me wondering when I could safely retire A. This time I sent a packet specifically to check that B worked, and moved the capture to the other end of both paths.</p>
     <p>I sent one numbered UDP flow at about 1,000 packets per second. Both paths ended at the same socket. I used Linux <code>netem</code> to add 10 ms of delay on A and 1 ms on B. Both links stayed up the entire time.</p>
   </div>
