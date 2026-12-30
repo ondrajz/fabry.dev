@@ -73,6 +73,37 @@ body {
   background: #0f181f;
 }
 .experiment figcaption { text-align: center; margin-top: .8rem; }
+.experiment .wiring { max-width: none; margin: 2rem auto; scroll-margin-top: 1rem; }
+.wiring fieldset {
+  border: 0;
+  margin: 0 0 1rem;
+  padding: 0;
+  text-align: center;
+  min-width: 0;
+  font: 600 clamp(.78rem, 2.5vw, .94rem) var(--mono);
+}
+.wiring legend { margin: 0 auto .75rem; color: var(--copy); }
+.wiring label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 clamp(.4rem, 2vw, 1rem);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.wiring input { margin: 0 .45em 0 0; accent-color: var(--signal); }
+.wiring label:has(:checked) { border-color: var(--signal); }
+.wiring a { display: block; text-align: center; font: 500 .9rem/3 var(--mono); cursor: zoom-in; }
+.wiring svg { display: block; width: 100%; height: auto; border-radius: 14px; }
+.wiring:has([value="a"]:checked) .route-b,
+.wiring:has([value="b"]:checked) .route-a { opacity: .22; }
+.wiring figcaption { max-width: 675px; margin: 0 auto; }
+.wiring figcaption span { display: none; }
+.wiring .both,
+.wiring:has([value="a"]:checked) .path-a,
+.wiring:has([value="b"]:checked) .path-b { display: block; }
+.wiring:has([value="a"]:checked, [value="b"]:checked) .both { display: none; }
 .prose { max-width: 675px; margin: 0 auto; }
 .experiment h2 {
   margin: 1.65em 0 .65em;
