@@ -1,6 +1,6 @@
 ---
 title: Between Pings | Ondrej Fabry
-description: Networking experiments you can replay. Follow numbered packets through route changes and compare what the router and the receiver saw.
+description: Follow individual packets through Linux and VPP to see how traffic gets lost, delayed or reordered. Replay each networking experiment offline with Go.
 canonical: https://fabry.dev/between-pings/
 articleCSS: /assets/between-pings/article.css
 layout: layouts/base.njk
@@ -11,26 +11,45 @@ layout: layouts/base.njk
     <a href="/" class="identifier"><img src="/images/mark.svg" width="25" height="25" alt="">fabry.dev</a>
     <a href="{{ repo }}">Labs on GitHub <span aria-hidden="true">↗</span></a>
   </nav>
-  <div class="prose">
-    <h1>Between <em>Pings</em></h1>
-    <p>I send numbered packets through a network, change one thing and follow the packets. Each lab includes the capture and Go code to replay it.</p>
-    <section>
+  <header>
+    <div>
+      <h1><img src="/assets/between-pings/between-pings.svg" width="885" height="80" alt="Between Pings"></h1>
+      <p class="question">What happens to traffic between two successful pings?</p>
+      <p>I run small networking experiments with Linux and VPP, an open-source software router. I send numbered UDP packets, change one thing while traffic is flowing, then follow the packets that go missing or arrive out of order.</p>
+      <p>Where did a packet wait? Why did it take the new route? I check my predictions against the packet capture. When something surprises me, I read the source code and run another test.</p>
+    </div>
+    {% include "route-trace.njk" %}
+  </header>
+
+  <section class="labs" aria-labelledby="labs">
+    <h2 id="labs">The labs</h2>
+    <p>Each lab includes the original packet capture and a Go program to replay it offline. You can also <a href="{{ repo }}#readme">run the experiments yourself</a> on Linux with Docker.</p>
+    <article id="lab-03">
       <p class="detail-index"><span>Lab 03</span> / Flowlet gap</p>
-      <h2><a href="/between-pings/packet-gap/">I left a 10 ms gap. The packets still reordered.</a></h2>
-      <p>A 10 ms pause should have covered a 9 ms path difference. I traced the route boundary and watched the pause shrink inside VPP.</p>
-      <a class="external" href="/between-pings/packet-gap/#replay">Replay Lab 03 ↘</a>
-    </section>
-    <section>
+      <div>
+        <h3><a href="/between-pings/packet-gap/">I left a 10 ms gap. The packets still reordered.</a></h3>
+        <p>A 10 ms pause should have covered a 9 ms path difference. Pick a route-change time and see which pair actually crossed paths.</p>
+        <a class="external" href="/between-pings/packet-gap/#compare">Compare captured trials <span aria-hidden="true">→</span></a>
+      </div>
+    </article>
+    <article id="lab-02">
       <p class="detail-index"><span>Lab 02</span> / Path migration</p>
-      <h2><a href="/between-pings/packet-501/">I dropped packet 500 because 501 arrived</a></h2>
-      <p>Packet 501 took the faster path and beat 500 by almost 7 ms. Watch the replay and try changing how long the receiver waits before it stops accepting the old path.</p>
-      <a class="external" href="{{ repo }}/tree/main/02-path-migration">Lab 02 on GitHub <span aria-hidden="true">↗</span></a>
-    </section>
-    <section>
+      <div>
+        <h3><a href="/between-pings/packet-501/">I dropped packet 500 because 501 arrived</a></h3>
+        <p>Packet 501 took the faster path and beat 500 by almost 7 ms. All 1,000 packets arrived, but my application rejected eight. Try changing how long the receiver waits before it stops accepting the old path.</p>
+        <a class="external" href="/between-pings/packet-501/#wait">Try the replay <span aria-hidden="true">→</span></a>
+        <a class="external" href="/between-pings/packet-501/#wiring">Explore the wiring <span aria-hidden="true">→</span></a>
+        <a class="external" href="{{ repo }}/tree/main/02-path-migration">Lab 02 on GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+    </article>
+    <article id="lab-01">
       <p class="detail-index"><span>Lab 01</span> / Route transition</p>
-      <h2><a href="{{ repo }}/tree/main/01-route-transition">What happens to packets when a route changes? <span aria-hidden="true">↗</span></a></h2>
-      <p>Deleting and adding a route lost nine packets in 30 trials. Replacing it in one call lost none. The two methods left the same route in VPP.</p>
-      <a class="external" href="{{ repo }}/tree/main/01-route-transition#missing-packets">See packets 1998 and 1999 on GitHub <span aria-hidden="true">↗</span></a>
-    </section>
-  </div>
+      <div>
+        <h3><a href="/between-pings/route-change/">What happens to packets when a route changes?</a></h3>
+        <p>Deleting and adding a route lost nine packets in 30 trials. Replacing it in one call lost none. The two methods left the same route in VPP.</p>
+        <a class="external" href="/between-pings/route-change/#missing-packets">See packets 1998 and 1999 <span aria-hidden="true">→</span></a>
+        <a class="external" href="/between-pings/route-change/#packet-2001">Follow packet 2001 <span aria-hidden="true">→</span></a>
+      </div>
+    </article>
+  </section>
 </div>

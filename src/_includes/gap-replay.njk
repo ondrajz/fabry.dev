@@ -1,0 +1,61 @@
+<section class="gap-replay" aria-labelledby="compare">
+  <div class="gap-intro">
+    <h2 id="compare">Which packet arrives first?</h2>
+    <p>All three runs had the same nominal 10 ms sender pause. Pick a capture, then see whether the packets on either side of the pause also sat on either side of the route change.</p>
+  </div>
+  <fieldset class="gap-options" data-gap-options hidden>
+    <legend>Capture</legend>
+    {% for capture in packetGaps %}
+    <label><input type="radio" name="gap-capture" value="{{ capture.id }}"{% if loop.first %} checked{% endif %} aria-controls="capture-{{ capture.id }}"> {{ capture.label }}</label>
+    {% endfor %}
+  </fieldset>
+  {% for capture in packetGaps %}
+  <section class="gap-capture" id="capture-{{ capture.id }}" data-gap-capture aria-labelledby="title-{{ capture.id }}">
+    <h3 id="title-{{ capture.id }}">{{ capture.label }} <span>· trial {{ capture.trial }}</span></h3>
+    <p class="gap-api">API request {{ capture.request }} ms · reply {{ capture.reply }} ms<br><span>0 ms = packet 16 at router ingress</span></p>
+    <details class="gap-details">
+      <summary>Reveal the measured order</summary>
+      {% if capture.pairs.length > 1 %}
+      <fieldset class="gap-options" data-pair-options hidden>
+        <legend>Which pair?</legend>
+        {% for pair in capture.pairs %}
+        <label><input type="radio" name="gap-pair-{{ capture.id }}" value="{{ pair.id }}"{% if loop.first %} checked{% endif %} aria-controls="pair-{{ capture.id }}-{{ pair.id }}"> {{ pair.label }} {{ pair.older.seq }}→{{ pair.newer.seq }}</label>
+        {% endfor %}
+      </fieldset>
+      {% endif %}
+      {% for pair in capture.pairs %}
+      <section id="pair-{{ capture.id }}-{{ pair.id }}" data-gap-pair="{{ pair.id }}" aria-labelledby="heading-{{ capture.id }}-{{ pair.id }}">
+        <h4 id="heading-{{ capture.id }}-{{ pair.id }}">{{ pair.label }} · {{ pair.older.seq }} on {{ pair.older.path }} → {{ pair.newer.seq }} on {{ pair.newer.path }}</h4>
+        <p class="gap-outcome{% if pair.reversed %} gap-reversed{% endif %}"><strong>{{ pair.first }} arrived first</strong> by {{ pair.margin }} ms.</p>
+        <p class="gap-legend">Signed gap = newer packet time − older packet time. Negative means the newer packet got there first.</p>
+        <dl class="gap-bars">
+          {% for row in pair.rows %}
+          <div{% if row.reversed %} class="gap-reversed"{% endif %} style="--bar-width: {{ row.width }}%">
+            <dt>{{ row.name }}</dt><dd>{{ row.gap }} ms</dd>
+          </div>
+          {% endfor %}
+        </dl>
+        {% if pair.budget %}
+        <p class="gap-budget"><strong>{{ pair.budget.gap }} − {{ pair.budget.excess }} ≈ {{ pair.budget.arrival }} ms</strong><br>Gap at {{ pair.budget.point }} minus the older packet’s extra time from there to the receiver.</p>
+        {% endif %}
+      </section>
+      {% endfor %}
+      <details class="gap-raw">
+        <summary>Show packet timestamps and replay command</summary>
+        <table>
+          <caption>Milliseconds relative to packet 16 at router ingress. Path comes from the receive interface.</caption>
+          <thead><tr><th scope="col">Probe</th><th scope="col">Path</th><th scope="col">Sent</th><th scope="col">Ingress</th><th scope="col">Receiver</th></tr></thead>
+          <tbody>
+            {% for packet in capture.packets %}
+            <tr><th scope="row">{{ packet.seq }}</th><td>{{ packet.path }}</td><td>{{ packet.sent }}</td><td>{{ packet.ingress }}</td><td>{{ packet.receiver }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <pre><code>go run . -trial {{ capture.trial }} {{ capture.dir }}</code></pre>
+      </details>
+    </details>
+  </section>
+  {% endfor %}
+  <p class="gap-note">Recorded trials. FIB lookup and TX dispatch are shown only for the traced run. Each bar starts at zero and shows the difference between packet timestamps, not time spent at that stage.</p>
+  <script type="module" src="/assets/between-pings/gap-replay.js"></script>
+</section>

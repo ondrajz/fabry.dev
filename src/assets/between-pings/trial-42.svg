@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="trial-42" viewBox="0 0 1480 1720" width="1480" height="1720" role="img" aria-labelledby="map-title map-description">
+  <title id="map-title">Between Pings · Lab 02 · Trial 42 — Linux and VPP wiring</title>
+  <desc id="map-description">Read downwards. Linux eth0 sends over a veth to port0. VPP reads it on host-port0. Table 77 sends packet 500 out host-port1 and packet 501 out host-port2. Linux traffic control delays port1 by 10 ms and port2 by 1 ms. The veth peers are eth1 and eth2 in a single receiver namespace. tcpdump observes both at ingress before one UDP socket. The destination address is on lo. Packet 501 arrives first and the application rejects 500.</desc>
+  <defs>
+    <style>
+      #trial-42 text{font:22px "Inter",Arial,sans-serif;fill:#f1f6f9}
+      #trial-42 .head{font-size:46px;font-weight:700;letter-spacing:-1.6px}
+      #trial-42 .zone{font-size:29px;font-weight:700;letter-spacing:-.6px}
+      #trial-42 .id,#trial-42 .mono,#trial-42 .tiny,#trial-42 .tag{font-family:"IBM Plex Mono","Menlo","DejaVu Sans Mono",monospace}
+      #trial-42 .id{font-size:26px;font-weight:600}
+      #trial-42 .mono{font-size:21px}
+      #trial-42 .tiny{font-size:18px}
+      #trial-42 .tag{font-size:18px;font-weight:600;letter-spacing:1.2px}
+      #trial-42 .note{font-size:20px}
+      #trial-42 .muted{fill:#adc1ce}
+      #trial-42 .a{fill:#8dc5ff}
+      #trial-42 .b{fill:#86edaa}
+      #trial-42 .tc{fill:#ffcd82}
+      #trial-42 .cap{fill:#d1b5ff}
+      #trial-42 .bad{fill:#ff928c}
+      #trial-42 .panel{fill:#13222c;stroke:#334a58;stroke-width:2}
+      #trial-42 .box{fill:#1d3341;stroke:#486471;stroke-width:2}
+      #trial-42 .inner{fill:#0e1b24;stroke:#527383;stroke-width:2}
+      #trial-42 .abox{fill:#162d42;stroke:#609bd1;stroke-width:2}
+      #trial-42 .bbox{fill:#113329;stroke:#5cae81;stroke-width:2}
+      #trial-42 .queue{fill:#30291f;stroke:#b98b49;stroke-width:2}
+      #trial-42 .tap{fill:#28233b;stroke:#a68adb;stroke-width:2}
+      #trial-42 .wire,#trial-42 .hook{fill:none;stroke:#b1c9d6;stroke-width:4;stroke-linejoin:round;stroke-linecap:round;marker-end:url(#arrow)}
+      #trial-42 .wa{stroke:#8dc5ff;marker-end:url(#arrow-a)}
+      #trial-42 .wb{stroke:#86edaa;marker-end:url(#arrow-b)}
+      #trial-42 .hook{stroke:#d1b5ff;stroke-dasharray:6 8;stroke-width:3;marker-end:url(#arrow-t)}
+      #trial-42 .ctl{stroke:#aec3d0;stroke-dasharray:6 8;stroke-width:3}
+    </style>
+    <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 12 6 0 12Z" fill="#b1c9d6"/></marker>
+    <marker id="arrow-a" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 12 6 0 12Z" fill="#8dc5ff"/></marker>
+    <marker id="arrow-b" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 12 6 0 12Z" fill="#86edaa"/></marker>
+    <marker id="arrow-t" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 12 6 0 12Z" fill="#d1b5ff"/></marker>
+  </defs>
+  <rect width="1480" height="1720" fill="#0f181f"/>
+  <g transform="translate(46 29) scale(.45)">
+    <g fill="#86edaa" transform="matrix(1 0 -.25 1 20 2)">
+      <path d="M0 0H20L18 48H2ZM0 57H20V76H0Z"/>
+      <circle transform="matrix(1 0 .25 1 -16.625 0)" fill="#ff837c" cx="42" cy="66.5" r="9.5"/>
+      <path d="M64 0H84L82 48H66ZM64 57H84V76H64Z"/>
+    </g>
+  </g>
+  <text x="108" y="55" class="tag">BETWEEN PINGS  /  LAB 02</text>
+  <text x="1434" y="55" text-anchor="end" class="tag muted">TRIAL 42  ·  RETIRE  ·  VPP 25.10</text>
+  <text x="44" y="113" class="head">One UDP flow, two paths through VPP</text>
+  <text x="46" y="151" class="mono muted">10.23.0.2:40321 → 198.51.100.42:40322</text>
+  <text x="1434" y="151" text-anchor="end" class="note muted">One Docker container  ·  Three Linux network namespaces</text>
+
+  <rect class="panel" x="40" y="180" width="1400" height="196" rx="20"/>
+  <text class="tag muted" x="70" y="224">LINUX  /  NS0</text>
+  <text class="zone" x="70" y="263">Sender</text>
+  <text class="note muted" x="70" y="304">Go timestamps each probe</text>
+  <text class="note muted" x="70" y="333">just before WriteToUDP.</text>
+  <text class="tag muted" x="1032" y="224">LINUX ROUTE</text>
+  <text class="mono" x="1032" y="262">198.51.100.0/24</text>
+  <text class="mono" x="1032" y="294">via 10.23.0.1 dev eth0</text>
+  <text class="note muted" x="1032" y="333">Static neighbor for the gateway.</text>
+  <g text-anchor="middle">
+    <rect class="box" x="478" y="202" width="524" height="62" rx="11"/>
+    <text x="740" y="241" class="mono">UDP socket   10.23.0.2:40321</text>
+    <path class="wire" d="M740 265V289"/>
+    <rect class="box" x="478" y="294" width="524" height="62" rx="11"/>
+    <text x="740" y="333" class="mono"><tspan class="id">eth0</tspan>  ·  10.23.0.2/24  ·  TX egress</text>
+  </g>
+
+  <rect class="panel" x="40" y="424" width="1400" height="719" rx="20"/>
+  <path class="wire" d="M740 357V445"/>
+  <text x="764" y="407" class="tag muted">VETH 0</text>
+  <text class="tag muted" x="70" y="467">LINUX  /  CONTAINER NETNS</text>
+  <text class="zone" x="70" y="506">Router</text>
+  <rect class="box" x="478" y="450" width="524" height="64" rx="11"/>
+  <text x="740" y="491" text-anchor="middle" class="mono"><tspan class="id">port0</tspan>  ·  Linux ingress  ·  no IPv4</text>
+  <text x="1032" y="469" class="note muted">Linux owns the three port devices.</text>
+  <text x="1032" y="499" class="note muted">VPP owns the router IPv4 addresses.</text>
+
+  <rect class="inner" x="66" y="551" width="1348" height="385" rx="16"/>
+  <path class="wire" d="M740 515V573"/>
+  <text x="766" y="544" class="tag muted">AF_PACKET RX</text>
+  <text x="96" y="601" class="zone">VPP</text>
+  <text x="96" y="634" class="note muted">Single thread · Table 77</text>
+  <text x="96" y="682" class="note muted">Each host-port attaches to the</text>
+  <text x="96" y="711" class="note muted">matching Linux port through</text>
+  <text x="96" y="740" class="note muted">an AF_PACKET socket.</text>
+  <rect class="box" x="478" y="578" width="524" height="74" rx="11"/>
+  <text x="740" y="609" text-anchor="middle" class="id">host-port0</text>
+  <text x="740" y="637" text-anchor="middle" class="mono">VPP ingress  ·  10.23.0.1/24</text>
+  <path class="wire" d="M740 653V679"/>
+  <rect class="box" x="478" y="684" width="524" height="82" rx="11"/>
+  <text x="740" y="717" text-anchor="middle" class="tag muted">IPV4 LOOKUP  /  ONE NEXT HOP</text>
+  <text x="740" y="749" text-anchor="middle" class="id">198.51.100.0/24</text>
+  <text class="tag muted" x="1054" y="607">FROM GOVPP  /  CONTROL</text>
+  <text x="1054" y="642" class="note">Send 500. Replace A with B.</text>
+  <text x="1054" y="671" class="note">After the call returns, send 501.</text>
+  <path class="wire ctl" d="M1084 689V722H1008"/>
+  <text x="1099" y="729" class="tiny muted">IPRouteAddDel</text>
+  <path d="M740 767V793" stroke="#b1c9d6" stroke-width="4"/>
+  <g class="route-a">
+    <path class="wire wa" d="M740 793H392Q376 793 376 809V821"/>
+    <circle cx="740" cy="793" r="5" fill="#b1c9d6"/>
+    <text class="tag a" x="102" y="803">A  /  PACKET 500</text>
+    <rect class="abox" x="100" y="826" width="552" height="88" rx="11"/>
+    <text x="376" y="862" text-anchor="middle" class="id">host-port1 <tspan class="tag a"> · VPP EGRESS</tspan></text>
+    <text x="376" y="895" text-anchor="middle" class="mono">10.23.1.1/24  ·  via 10.23.1.2</text>
+    <path class="wire wa" d="M376 915V984"/>
+    <text class="tag a" x="398" y="967">AF_PACKET TX</text>
+    <rect class="box" x="100" y="989" width="552" height="132" rx="12"/>
+    <text x="376" y="1027" text-anchor="middle" class="id">port1 <tspan class="tag muted"> · LINUX EGRESS</tspan></text>
+    <rect class="queue" x="116" y="1044" width="520" height="60" rx="9"/>
+    <text x="376" y="1082" text-anchor="middle" class="mono tc">tc  ·  root netem delay <tspan font-weight="bold">10ms</tspan></text>
+  </g>
+  <g class="route-b">
+    <path class="wire wb" d="M740 793H1088Q1104 793 1104 809V821"/>
+    <text class="tag b" text-anchor="end" x="1378" y="803">B  /  PACKET 501</text>
+    <rect class="bbox" x="828" y="826" width="552" height="88" rx="11"/>
+    <text x="1104" y="862" text-anchor="middle" class="id">host-port2 <tspan class="tag b"> · VPP EGRESS</tspan></text>
+    <text x="1104" y="895" text-anchor="middle" class="mono">10.23.2.1/24  ·  via 10.23.2.2</text>
+    <path class="wire wb" d="M1104 915V984"/>
+    <text class="tag b" x="1126" y="967">AF_PACKET TX</text>
+    <rect class="box" x="828" y="989" width="552" height="132" rx="12"/>
+    <text x="1104" y="1027" text-anchor="middle" class="id">port2 <tspan class="tag muted"> · LINUX EGRESS</tspan></text>
+    <rect class="queue" x="844" y="1044" width="520" height="60" rx="9"/>
+    <text x="1104" y="1082" text-anchor="middle" class="mono tc">tc  ·  root netem delay <tspan font-weight="bold">1ms</tspan></text>
+  </g>
+  <text class="tiny tc" x="740" y="967" text-anchor="middle">qdisc-bypass-disable</text>
+  <text class="tiny muted" x="740" y="1062" text-anchor="middle">LINUX TX</text>
+  <text class="tiny tc" x="740" y="1089" text-anchor="middle">← QUEUES →</text>
+
+  <rect class="panel" x="40" y="1191" width="1400" height="441" rx="20"/>
+  <g class="route-a">
+    <path class="wire wa" d="M376 1122V1213"/>
+    <text x="398" y="1174" class="tag a">VETH 1</text>
+    <rect class="abox" x="100" y="1218" width="444" height="100" rx="12"/>
+    <text x="322" y="1258" text-anchor="middle" class="id">eth1 <tspan class="tag a"> · INGRESS · IFINDEX 2</tspan></text>
+    <text x="322" y="1294" text-anchor="middle" class="mono">10.23.1.2/24</text>
+    <path class="wire wa" d="M322 1319V1386Q322 1403 339 1403H465"/>
+  </g>
+  <g class="route-b">
+    <path class="wire wb" d="M1104 1122V1213"/>
+    <text x="1126" y="1174" class="tag b">VETH 2</text>
+    <rect class="bbox" x="936" y="1218" width="444" height="100" rx="12"/>
+    <text x="1158" y="1258" text-anchor="middle" class="id">eth2 <tspan class="tag b"> · INGRESS · IFINDEX 3</tspan></text>
+    <text x="1158" y="1294" text-anchor="middle" class="mono">10.23.2.2/24</text>
+    <path class="wire wb" d="M1158 1319V1386Q1158 1403 1141 1403H1015"/>
+  </g>
+  <path class="hook" d="M545 1268H576"/>
+  <path class="hook" d="M935 1268H904"/>
+  <rect class="tap" x="581" y="1218" width="318" height="100" rx="12"/>
+  <text x="740" y="1248" text-anchor="middle" class="tag cap">CAPTURE  /  NS1 ONLY</text>
+  <text x="740" y="1279" text-anchor="middle" class="mono">tcpdump -i any</text>
+  <text x="740" y="1304" text-anchor="middle" class="tiny muted">LINUX_SLL2 · ifindex</text>
+  <rect class="box" x="470" y="1351" width="540" height="102" rx="12"/>
+  <text x="740" y="1381" text-anchor="middle" class="tag muted">LOCAL IP DELIVERY  ·  ONE UDP SOCKET</text>
+  <text x="740" y="1414" text-anchor="middle" class="id">198.51.100.42:40322</text>
+  <text x="740" y="1440" text-anchor="middle" class="tiny muted">198.51.100.42/32 belongs to lo</text>
+  <text x="70" y="1454" class="tag muted">LINUX  /  NS1</text>
+  <text x="70" y="1493" class="zone">Receiver</text>
+  <text x="70" y="1532" class="note muted">ReadMsgUDP returns the</text>
+  <text x="70" y="1561" class="note muted">input ifindex via IP_PKTINFO.</text>
+  <text x="1070" y="1454" class="tag muted">TRIAL TOTALS</text>
+  <text x="1070" y="1493" class="zone">1,000 arrived</text>
+  <text x="1070" y="1532" class="note muted">500 on each interface.</text>
+  <text x="1070" y="1561" class="note muted">Both links stayed up.</text>
+  <path class="wire" d="M740 1454V1480"/>
+  <rect class="inner" x="470" y="1485" width="540" height="123" rx="12"/>
+  <text x="740" y="1518" text-anchor="middle" class="tag muted">APP POLICY  /  AFTER READING 501 ON B</text>
+  <text x="740" y="1552" text-anchor="middle" class="note">Reject later A packets: 493–500</text>
+  <text x="740" y="1588" text-anchor="middle" class="mono"><tspan class="b">992 accepted</tspan>  ·  <tspan class="bad">8 rejected</tspan></text>
+  <text x="44" y="1682" class="note muted">Solid arrows: packet path. Dashed arrows: control or capture. Only the receiver ran tcpdump.</text>
+  <text x="1435" y="1682" text-anchor="end" class="mono">501 beat 500 by <tspan class="b">6.987 ms</tspan></text>
+</svg>

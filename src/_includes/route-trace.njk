@@ -1,0 +1,19 @@
+<figure class="trace">
+  <figcaption>
+    <a href="/between-pings/route-change/#missing-packets">Lab 01 / Trial 13</a>
+    <span>Route change</span>
+  </figcaption>
+  <table aria-label="Six consecutive UDP packets captured at the router in trial 13">
+    <thead><tr><th>Packet</th><th>Ingress</th><th>Egress</th></tr></thead>
+    <tbody>
+      {% for seq, path in [["1996", "A"], ["1997", "A"], ["1998", ""], ["1999", ""], ["2000", "B"], ["2001", "B"]] %}
+      <tr{% if not path %} class="missing"{% endif %}>
+        <th scope="row">{{ seq }}</th>
+        <td><span class="visually-hidden">Seen</span></td>
+        <td>{% if path %}Path {{ path }}{% else %}Missing{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p>All six packets reached the router. I never saw 1998 or 1999 leave it.</p>
+</figure>

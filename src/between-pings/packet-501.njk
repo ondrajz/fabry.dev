@@ -36,9 +36,30 @@ layout: layouts/base.njk
 
   <div class="prose">
     <h2>What the reply told me</h2>
-    <p>In <a href="https://github.com/ondrajz/between-pings-labs/tree/main/01-route-transition">the first experiment</a>, I watched packets enter and leave a VPP router as I replaced a route from A to B. Every packet I saw at ingress after the GoVPP call returned went via B.</p>
+    <p>In <a href="/between-pings/route-change/#packet-2001">the first experiment</a>, I watched packets enter and leave a VPP router as I replaced a route from A to B. Every packet I saw at ingress after the GoVPP call returned went via B.</p>
     <p>That left me wondering when I could safely retire A. This time I sent a packet specifically to check that B worked, and moved the capture to the other end of both paths.</p>
     <p>I sent one numbered UDP flow at about 1,000 packets per second. Both paths ended at the same socket. I used Linux <code>netem</code> to add 10 ms of delay on A and 1 ms on B. Both links stayed up the entire time.</p>
+  </div>
+
+  <figure class="wiring" id="wiring">
+    <fieldset>
+      <legend>Follow the packets through VPP</legend>
+      <label><input type="radio" name="path" value="both" checked>Both paths</label>
+      <label><input type="radio" name="path" value="a">500 · A</label>
+      <label><input type="radio" name="path" value="b">501 · B</label>
+    </fieldset>
+    <a href="/assets/between-pings/trial-42.svg">
+      {% include "../assets/between-pings/trial-42.svg" %}
+      Open full-size diagram
+    </a>
+    <figcaption aria-live="polite">
+      <span class="both">I added delay on the router’s Linux transmit queues. On the receiver, tcpdump saw packets arrive on eth1 and eth2 before the application decided which ones to accept.</span>
+      <span class="path-a">500 left VPP on host-port1. I configured 10 ms on port1. The receiver captured 500 on eth1, 6.987 ms after 501.</span>
+      <span class="path-b">501 left VPP on host-port2. I configured 1 ms on port2. The receiver captured 501 on eth2. Reading it triggered the cutoff for A.</span>
+    </figcaption>
+  </figure>
+
+  <div class="prose">
     <p>In trial 42 I sent 500, made one blocking GoVPP route replacement, then sent 501 from the same goroutine. Here are those two packets, in the order the receiver saw them.</p>
     <table>
       <caption>Trial 42 · Times relative to the arrival of 501</caption>
