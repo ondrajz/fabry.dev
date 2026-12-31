@@ -1,7 +1,7 @@
 <section class="gap-replay" aria-labelledby="compare">
   <div class="gap-intro">
     <h2 id="compare">Which packet arrives first?</h2>
-    <p>All three runs had the same nominal 10 ms sender pause. Pick a capture, then see whether the packets on either side of the pause also sat on either side of the route change.</p>
+    <p>I aimed for a 10 ms sender pause in all three runs. Pick a capture by AF_PACKET version and when I requested the change after sending packet 16. Does the pair around the pause also straddle the path change?</p>
   </div>
   <fieldset class="gap-options" data-gap-options hidden>
     <legend>Capture</legend>
@@ -9,6 +9,7 @@
     <label><input type="radio" name="gap-capture" value="{{ capture.id }}"{% if loop.first %} checked{% endif %} aria-controls="capture-{{ capture.id }}"> {{ capture.label }}</label>
     {% endfor %}
   </fieldset>
+  <span class="visually-hidden" role="status" data-gap-status></span>
   {% for capture in packetGaps %}
   <section class="gap-capture" id="capture-{{ capture.id }}" data-gap-capture aria-labelledby="title-{{ capture.id }}">
     <h3 id="title-{{ capture.id }}">{{ capture.label }} <span>· trial {{ capture.trial }}</span></h3>
@@ -28,6 +29,7 @@
         <h4 id="heading-{{ capture.id }}-{{ pair.id }}">{{ pair.label }} · {{ pair.older.seq }} on {{ pair.older.path }} → {{ pair.newer.seq }} on {{ pair.newer.path }}</h4>
         <p class="gap-outcome{% if pair.reversed %} gap-reversed{% endif %}"><strong>{{ pair.first }} arrived first</strong> by {{ pair.margin }} ms.</p>
         <p class="gap-legend">Signed gap = newer packet time − older packet time. Negative means the newer packet got there first.</p>
+        <div class="gap-scale" aria-hidden="true"><span>−12 ms</span><span>0</span><span>+12 ms</span></div>
         <dl class="gap-bars">
           {% for row in pair.rows %}
           <div{% if row.reversed %} class="gap-reversed"{% endif %} style="--bar-width: {{ row.width }}%">

@@ -20,7 +20,7 @@ layout: layouts/base.njk
       <h1>I left a 10 ms gap. <em>The packets still reordered.</em></h1>
       <p class="byline">{{ site.person.name }} &nbsp;·&nbsp; <time datetime="{{ publishedOn }}">29 December 2026</time></p>
       <p>The old path had 10 ms of added delay. The new one had 1 ms. I left 10 ms of silence between packets 16 and 17. On paper, I had a millisecond to spare.</p>
-      <p>Say you move the route halfway through the pause. Would you bet on 16 reaching the receiver first?</p>
+      <p>If you move the route while the sender is quiet, would you bet on 16 reaching the receiver first?</p>
     </div>
     <aside class="gap-figure" aria-labelledby="gap-setup">
       <h2 id="gap-setup"><img src="/assets/between-pings/between-pings-mark.svg" width="33" height="25" alt=""> The setup</h2>
@@ -33,8 +33,8 @@ layout: layouts/base.njk
   </header>
 
   <div class="prose">
-    <p>In <a href="/between-pings/route-change/#packet-2001">Lab 01</a>, packet 2001 was already at router ingress when I changed the route, yet it took the new path. In <a href="/between-pings/packet-501/#wiring">Lab 02</a>, the new path let 501 overtake 500. This time I wanted to see if leaving a pause would prevent both surprises.</p>
-    <p>Saphal Poudyal brought up <a href="https://git.saphal.me/saphalpdyl/Maeto/issues/20">flowlet switching</a>: use a pause between bursts to let the old traffic get ahead before switching paths. I sent one UDP flow through VPP: 32 probes spaced about 1 ms apart, with a longer pause between 16 and 17. Both paths stayed up and led to the same socket. Packet 17 was on its own timer, so a slow route API reply couldn’t stretch the sender’s pause.</p>
+    <p>In <a href="/between-pings/route-change/#packet-2001">Lab 01</a>, packet 2001 was already at router ingress when I requested the route change, yet it took the new path. In <a href="/between-pings/packet-501/#wiring">Lab 02</a>, the new path let 501 overtake 500. This time I wanted to see if leaving a pause would prevent both surprises.</p>
+    <p>Saphal Poudyal brought up <a href="https://git.saphal.me/saphalpdyl/Maeto/issues/20">flowlet switching</a>: use a pause between bursts to let the old traffic get ahead before switching paths. I sent one UDP flow through VPP 25.10: 32 probes spaced about 1 ms apart, with a longer pause between 16 and 17. Both paths stayed up and led to the same socket. Packet 17 was on its own timer, so a slow route API reply couldn’t stretch the sender’s pause.</p>
   </div>
 
   {% include "gap-replay.njk" %}

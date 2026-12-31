@@ -7,6 +7,7 @@ body {
   --success: #7ee399;
   --reject: #ff958e;
   --copy: #cfdee8;
+  --article-width: 46rem;
 }
 .experiment nav, .experiment footer, .control, .totals, .ticks {
   display: flex;
@@ -63,7 +64,7 @@ body {
   background: #0f181f;
 }
 .experiment figcaption { text-align: center; margin-top: .8rem; }
-.experiment .wiring { max-width: none; margin: 2rem auto; scroll-margin-top: 1rem; }
+.experiment .wiring { max-width: var(--article-width); margin: 2rem auto; scroll-margin-top: 1rem; }
 .wiring fieldset {
   border: 0;
   margin: 0 0 1rem;
@@ -88,13 +89,14 @@ body {
 .wiring svg { display: block; width: 100%; height: auto; border-radius: 14px; }
 .wiring:has([value="a"]:checked) .route-b,
 .wiring:has([value="b"]:checked) .route-a { opacity: .22; }
-.wiring figcaption { max-width: 675px; margin: 0 auto; }
+.wiring figcaption { margin: 0 auto; }
 .wiring figcaption span { display: none; }
 .wiring .both,
 .wiring:has([value="a"]:checked) .path-a,
 .wiring:has([value="b"]:checked) .path-b { display: block; }
 .wiring:has([value="a"]:checked, [value="b"]:checked) .both { display: none; }
-.prose { max-width: 675px; margin: 0 auto; }
+.prose { max-width: var(--article-width); margin: 0 auto; }
+.experiment > header + .prose { padding-top: clamp(1.75rem, 4vw, 3.25rem); }
 .experiment h2 {
   margin: 1.65em 0 .65em;
   font-size: clamp(1.65rem, 3vw, 2.12rem);
@@ -119,8 +121,13 @@ body {
 .experiment thead th { color: var(--muted); }
 .positive { color: var(--success); }
 .negative { color: var(--reject); }
+.gap-lab > nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
 .gap-figure {
-  width: 100%;
+  width: min(100%, var(--article-width));
   padding: clamp(1rem, 3vw, 1.55rem);
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -146,7 +153,7 @@ body {
 .gap-figure dt, .gap-bars dt { color: var(--copy); }
 .gap-figure dd, .gap-bars dd { margin: 0; }
 .gap-replay {
-  max-width: 790px;
+  max-width: var(--article-width);
   margin: 2.75rem auto;
   padding: clamp(.85rem, 4vw, 2rem);
   border: 1px solid var(--line);
@@ -190,7 +197,16 @@ body {
 .reading .gap-replay .gap-budget strong { color: var(--ink); }
 .gap-replay .gap-outcome strong { color: var(--success); }
 .gap-replay .gap-reversed strong, .gap-bars .gap-reversed { color: var(--reject); }
-.gap-bars { margin: .8rem 0 1.2rem; font: 600 .82rem/1.5 var(--mono); }
+.gap-scale {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: .9rem;
+  color: var(--muted);
+  font: .76rem/1.5 var(--mono);
+}
+.gap-scale span:nth-child(2) { text-align: center; }
+.gap-scale span:last-child { text-align: right; }
+.gap-bars { margin: 0 0 1.2rem; font: 600 .82rem/1.5 var(--mono); }
 .gap-bars > div {
   --bar-start: 50%;
   --bar-end: calc(50% + var(--bar-width));
@@ -232,7 +248,7 @@ body {
 .experiment pre { line-height: 1.7; }
 .experiment pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .cutoff {
-  max-width: 870px;
+  max-width: var(--article-width);
   padding: clamp(1rem, 4vw, 2rem);
   margin-bottom: 2rem;
 }
