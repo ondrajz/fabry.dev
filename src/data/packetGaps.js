@@ -5,17 +5,7 @@ const milestones = [
 
 const captures = [
   {
-    id: 'immediate-v3', label: 'V3 · immediate', trial: 2, dir: 'example/01-v3',
-    request: 34913, reply: 263434,
-    packets: [
-      [14, 'A', -2164779, -2154247, 8415483],
-      [15, 'B', -1164596, -1154062, 1424592],
-      [16, 'B', -16784, 0, 1450973],
-      [17, 'B', 9983394, 10000655, 11421845]
-    ]
-  },
-  {
-    id: 'mid-pause-v3', label: 'V3 · 5 ms', trial: 8, dir: 'traced/01-v3',
+    id: 'mid-pause-v3', label: 'Halfway · traced', trial: 8, dir: 'traced/01-v3',
     request: 4989657, reply: 5217195,
     packets: [
       [14, 'A', -2263207, -2251632, 9427349, 1164489000, 1164495000],
@@ -25,7 +15,17 @@ const captures = [
     ]
   },
   {
-    id: 'immediate-v2', label: 'V2 · immediate', trial: 2, dir: 'example/02-v2',
+    id: 'immediate-v3', label: 'Immediate · V3', trial: 2, dir: 'example/01-v3',
+    request: 34913, reply: 263434,
+    packets: [
+      [14, 'A', -2164779, -2154247, 8415483],
+      [15, 'B', -1164596, -1154062, 1424592],
+      [16, 'B', -16784, 0, 1450973],
+      [17, 'B', 9983394, 10000655, 11421845]
+    ]
+  },
+  {
+    id: 'immediate-v2', label: 'Immediate · V2', trial: 2, dir: 'example/02-v2',
     request: 31420, reply: 266637,
     packets: [
       [14, 'A', -2297332, -2278591, 7790210],
